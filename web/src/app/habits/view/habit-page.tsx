@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { addDays, eachDay, formatDate, periodOf, weekdayOf, weekdayOrder } from "@/core/dates";
-import { scoreOf, statusOf, streaks, tally } from "@/core/habits";
+import { scoreOf, statusOf, streaks, tally, unitName, type Tally } from "@/core/habits";
 import type { Habit, ISODate } from "@/core/types";
 import { MonthBars } from "@/components/charts/month-bars";
 import { TimeDots } from "@/components/charts/time-dots";
@@ -15,10 +15,8 @@ import { describeHabit, HabitRow } from "@/components/habit-row";
 import { HabitTile } from "@/components/habit-tile";
 import { Empty } from "@/components/page-header";
 import { describeDays, weekdayName } from "@/components/pickers";
-import { Stat, Stats } from "@/components/stat";
 import { Button } from "@/components/ui/button";
 import { hue } from "@/lib/colors";
-import { countText, percentText } from "@/lib/format";
 import { useToday } from "@/lib/hooks";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -95,12 +93,12 @@ function HabitDetail({ habit }: { habit: Habit }) {
         </div>
       </header>
 
-      <Stats>
+      <dl className="mb-6 grid grid-cols-2 overflow-hidden rounded-xl border bg-card sm:grid-cols-4 [&>div]:px-5 [&>div]:py-4 max-sm:[&>div:nth-child(even)]:border-l max-sm:[&>div:nth-child(n+3)]:border-t sm:[&>div+div]:border-l">
         <Stat label={formatDate(today, { month: "long" })} value={percentText(thisMonth)} note={countText(habit, thisMonth)} />
-        <Stat label="Current streak" value={streak.current} note={streak.current === 1 ? "day in a row" : "days in a row"} />
-        <Stat label="Best streak" value={streak.best} note={streak.best === 1 ? "day in a row" : "days in a row"} />
+        <Stat label="Current streak" value={String(streak.current)} note={streak.current === 1 ? "day in a row" : "days in a row"} />
+        <Stat label="Best streak" value={String(streak.best)} note={streak.best === 1 ? "day in a row" : "days in a row"} />
         <Stat label="Since you started" value={percentText(allTime)} note={countText(habit, allTime)} />
-      </Stats>
+      </dl>
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <MonthCalendar habit={habit} today={today} />
@@ -118,6 +116,24 @@ function HabitDetail({ habit }: { habit: Habit }) {
 
       <HabitDialog open={editing} onOpenChange={setEditing} habit={habit} today={today} />
     </>
+  );
+}
+
+function percentText(t: Tally): string {
+  return t.percent === null ? "–" : `${Math.round(t.percent)}%`;
+}
+
+function countText(habit: Habit, t: Tally): string {
+  return t.possible === 0 ? "Nothing to count yet" : `${t.done} of ${t.possible} ${unitName(habit, t.possible)}`;
+}
+
+function Stat({ label, value, note }: { label: string; value: string; note: string }) {
+  return (
+    <div>
+      <dt className="text-sm text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-3xl leading-none font-semibold">{value}</dd>
+      <dd className="mt-1.5 text-sm text-muted-foreground">{note}</dd>
+    </div>
   );
 }
 

@@ -183,49 +183,6 @@ export function summarizeDay(
   return { planned, done, logged, score: planned === 0 ? null : sum / planned };
 }
 
-/** The share of a day's habits that makes it a good day. */
-export const GOOD_DAY = 0.7;
-
-/** Allows for rounding, since 0.1 + 0.6 is a hair under 0.7. */
-export function isGoodDay(score: number): boolean {
-  return score > GOOD_DAY - 1e-9;
-}
-
-export interface YearSummary {
-  /** Habits fully done, added up over every day. */
-  kept: number;
-  good: number;
-  /** Days with every planned habit done. */
-  full: number;
-  /** Good days in a row, up to today or the end of the year. */
-  run: number;
-  best: number;
-}
-
-/** How a year is going. Days with nothing planned are skipped, and today cannot break a run. */
-export function summarizeYear(
-  habits: Habit[],
-  entries: Record<string, Record<ISODate, Entry>>,
-  year: number,
-  today: ISODate,
-): YearSummary {
-  const sum: YearSummary = { kept: 0, good: 0, full: 0, run: 0, best: 0 };
-  for (const date of eachDay(`${year}-01-01`, minDate(today, `${year}-12-31`))) {
-    const day = summarizeDay(habits, entries, date);
-    if (day.score === null) continue;
-    sum.kept += day.done;
-    if (day.done === day.planned) sum.full += 1;
-    if (isGoodDay(day.score)) {
-      sum.good += 1;
-      sum.run += 1;
-      sum.best = Math.max(sum.best, sum.run);
-    } else if (date !== today) {
-      sum.run = 0;
-    }
-  }
-  return sum;
-}
-
 /** The last `count` days ending at `today`, oldest first. */
 export function recentDays(today: ISODate, count: number): ISODate[] {
   return eachDay(addDays(today, 1 - count), today);

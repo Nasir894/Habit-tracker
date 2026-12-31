@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import { isGoodDay } from "@/core/habits";
 import type { HabitColor } from "@/core/types";
 
 /**
@@ -13,8 +12,8 @@ export function hue(color: HabitColor): CSSProperties {
   } as CSSProperties;
 }
 
-/** 0–1 to one of the five activity steps. The top two are good days, and only a full day gets the last one. */
+/** 0–1 to one of the five year-grid steps. Only a full day gets the darkest one. */
 export function levelColor(score: number): string {
-  const level = score >= 1 ? 4 : isGoodDay(score) ? 3 : score >= 0.4 ? 2 : score > 0 ? 1 : 0;
+  const level = score >= 1 ? 4 : score >= 0.67 ? 3 : score >= 0.34 ? 2 : score > 0 ? 1 : 0;
   return `var(--level-${level})`;
 }

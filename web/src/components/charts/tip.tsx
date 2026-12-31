@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 interface TipState {
@@ -17,14 +17,6 @@ export function useTip(): {
   tip: ReactNode;
 } {
   const [state, setState] = useState<TipState | null>(null);
-  const open = state !== null;
-  // It is placed on the screen, not the page, so it would drift away from its mark.
-  useEffect(() => {
-    if (!open) return;
-    const close = () => setState(null);
-    window.addEventListener("scroll", close, { capture: true, passive: true });
-    return () => window.removeEventListener("scroll", close, { capture: true });
-  }, [open]);
   return {
     show: (target, value, label) => {
       const box = target.getBoundingClientRect();
