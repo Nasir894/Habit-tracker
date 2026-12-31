@@ -1,7 +1,7 @@
 "use client";
 
 import { MoonIcon, SunIcon } from "@phosphor-icons/react";
-import { blockMinutes, blocksOn } from "@/core/blocks";
+import { blockMinutes } from "@/core/blocks";
 import { formatTime, fromMinutes, toMinutes } from "@/core/dates";
 import { isPlanned, windowBounds } from "@/core/habits";
 import type { Block, Habit, ISODate, WindowHabit } from "@/core/types";
@@ -36,6 +36,7 @@ export function DayRibbon({
   dayEndsAt,
 }: {
   date: ISODate;
+  /** The blocks of this day, earliest first. */
   blocks: Block[];
   habits: Habit[];
   keptIds: string[];
@@ -57,7 +58,6 @@ export function DayRibbon({
   ].join(", ")})`;
 
   const windows = habits.filter((h): h is WindowHabit => h.kind === "window" && isPlanned(h, date));
-  const shown = blocksOn(blocks, date);
   const isDay = now !== null && now >= SUNRISE && now < SUNSET;
   // The sun and the moon each climb and set once over their own part of the day.
   const arc =
@@ -68,9 +68,9 @@ export function DayRibbon({
         : ((now - SUNSET + 1440) % 1440) / (1440 - SUNSET + SUNRISE);
 
   return (
-    <figure className="select-none" aria-label="Your day from morning to night">
+    <figure className="@container select-none" aria-label="Your day from morning to night">
       <div
-        className="relative h-20 overflow-hidden rounded-t-xl sm:h-24"
+        className="relative h-16 overflow-hidden rounded-md"
         style={{ backgroundImage: gradient }}
       >
         {windows.map((habit) => {
@@ -104,37 +104,36 @@ export function DayRibbon({
         )}
       </div>
 
-      <div className="relative h-9 overflow-hidden rounded-b-xl bg-card">
-        {now !== null && (
-          <div className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-foreground/70" style={{ left: `${place(now)}%` }} />
-        )}
-        {shown.map((block, i) => {
-          const left = place(toMinutes(block.start));
-          const width = Math.min(100 - left, (blockMinutes(block) / 1440) * 100);
-          // A later block can sit on top, so the title only gets the part that stays visible.
-          const next = shown[i + 1] ? place(toMinutes(shown[i + 1].start)) - left : 100;
-          const room = next > 0 ? Math.min(width, next) : width;
-          const kept = keptIds.includes(block.id);
-          return (
-            <div
-              key={block.id}
-              title={`${block.title}: ${formatTime(block.start)} to ${formatTime(block.end)}${kept ? ", kept" : ""}`}
-              className="absolute top-1.5 flex h-6 items-center rounded-sm border-2 border-card bg-[color-mix(in_oklab,var(--hue)_25%,var(--card))] text-xs font-medium"
-              style={{ ...hue(block.color), left: `${left}%`, width: `${width}%` }}
-            >
-              <span className="absolute inset-y-0 left-0 w-1 rounded-l-sm bg-(--hue)" />
-              {room > 7 && (
-                <span className="hidden truncate pr-1 pl-2.5 sm:block" style={{ maxWidth: `${(room / width) * 100}%` }}>
-                  {block.title}
-                </span>
-              )}
-            </div>
-          );
-        })}
-        {shown.length === 0 && (
-          <p className="flex h-full items-center px-3 text-xs text-muted-foreground">No time blocks yet</p>
-        )}
-      </div>
+      {blocks.length > 0 && (
+        <div className="relative h-8 overflow-hidden">
+          {now !== null && (
+            <div className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-foreground/70" style={{ left: `${place(now)}%` }} />
+          )}
+          {blocks.map((block, i) => {
+            const left = place(toMinutes(block.start));
+            const width = Math.min(100 - left, (blockMinutes(block) / 1440) * 100);
+            // A later block can sit on top, so the title only gets the part that stays visible.
+            const next = blocks[i + 1] ? place(toMinutes(blocks[i + 1].start)) - left : 100;
+            const room = next > 0 ? Math.min(width, next) : width;
+            const kept = keptIds.includes(block.id);
+            return (
+              <div
+                key={block.id}
+                title={`${block.title}: ${formatTime(block.start)} to ${formatTime(block.end)}${kept ? ", kept" : ""}`}
+                className="absolute top-1 flex h-6 items-center rounded-sm border-2 border-card bg-[color-mix(in_oklab,var(--hue)_25%,var(--card))] text-xs font-medium"
+                style={{ ...hue(block.color), left: `${left}%`, width: `${width}%` }}
+              >
+                <span className="absolute inset-y-0 left-0 w-1 rounded-l-sm bg-(--hue)" />
+                {room > 7 && (
+                  <span className="hidden truncate pr-1 pl-2.5 @xl:block" style={{ maxWidth: `${(room / width) * 100}%` }}>
+                    {block.title}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <div className="relative mt-1 h-4 text-xs text-muted-foreground tabular-nums" aria-hidden>
         {[360, 720, 1080, 1440].map((at) => (

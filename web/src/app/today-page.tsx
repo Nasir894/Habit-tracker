@@ -1,15 +1,16 @@
 "use client";
 
-import { ArrowRightIcon, CaretLeftIcon, CaretRightIcon, CheckIcon, GiftIcon, PlayIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
+import { ArrowRightIcon, CaretLeftIcon, CaretRightIcon, CheckIcon, FlameIcon, GiftIcon, PlayIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { blockMinutes, blocksOn } from "@/core/blocks";
 import { addDays, clockOf, daysBetween, formatDate, formatTime, isISODate, toMinutes } from "@/core/dates";
 import { goalPace, goalProgress } from "@/core/goals";
-import { activeHabits, isLogged, isPlanned, scoreOf, summarizeDay } from "@/core/habits";
+import { activeHabits, isLogged, isPlanned, scoreOf, summarizeDay, summarizeYear } from "@/core/habits";
 import type { Habit, ISODate, NumberGoal } from "@/core/types";
 import { BlockDialog, newBlock, type BlockDraft } from "@/components/block-form";
+import { ActivityGraph } from "@/components/charts/activity-graph";
 import { DayRibbon } from "@/components/day-ribbon";
 import { Glyph } from "@/components/glyph";
 import { HabitDialog } from "@/components/habit-form";
@@ -27,23 +28,19 @@ import { useNow, useToday } from "@/lib/hooks";
 import { useRewardViews } from "@/lib/rewards";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { FIRST_YEAR } from "@/lib/year";
+import { FIRST_YEAR, trackerYear } from "@/lib/year";
 
 export function TodayPage() {
   const router = useRouter();
   const param = useSearchParams().get("d");
   const today = useToday();
-  const now = useNow();
   const date = isISODate(param) ? param : today;
   const go = (to: ISODate) => router.replace(to === today ? "/" : `/?d=${to}`, { scroll: false });
 
   const allHabits = useStore((s) => s.habits);
   const entries = useStore((s) => s.entries);
-  const blocks = useStore((s) => s.blocks);
-  const keptIds = useStore((s) => s.keptBlocks[date]) ?? [];
-  const dayEndsAt = useStore((s) => s.settings.dayEndsAt);
 
-  const habits = activeHabits(allHabits);
+  const habits = useMemo(() => activeHabits(allHabits), [allHabits]);
   const planned = habits.filter((h) => isPlanned(h, date));
   const yesterday = addDays(today, -1);
   const unfinished =
@@ -74,14 +71,7 @@ export function TodayPage() {
         </div>
       </header>
 
-      <DayRibbon
-        date={date}
-        blocks={blocks}
-        habits={habits}
-        keptIds={keptIds}
-        now={date === today ? toMinutes(clockOf(now)) : null}
-        dayEndsAt={dayEndsAt}
-      />
+      {habits.length > 0 && <YearActivity habits={habits} date={date} today={today} onPick={go} />}
 
       {readyRewards > 0 && (
         <Link
@@ -126,6 +116,48 @@ function describeDay(date: ISODate, today: ISODate): string {
       ? `${toStart} ${toStart === 1 ? "day" : "days"} until ${FIRST_YEAR}`
       : `Day ${daysBetween(`${date.slice(0, 4)}-01-01`, date) + 1} of ${date.slice(0, 4)}`;
   return near ? `${near}. ${place}.` : `${place}.`;
+}
+
+/** The year so far. Picking a square shows that day below. */
+function YearActivity({ habits, date, today, onPick }: { habits: Habit[]; date: ISODate; today: ISODate; onPick: (date: ISODate) => void }) {
+  const entries = useStore((s) => s.entries);
+  const weekStartsOn = useStore((s) => s.settings.weekStartsOn);
+  const year = trackerYear(date);
+  const { kept, run } = summarizeYear(habits, entries, year, today);
+  return (
+    <Panel
+      title={kept === 0 ? `Your ${year}, day by day` : `${formatAmount(kept)} ${kept === 1 ? "habit" : "habits"} kept in ${year}`}
+      aside={
+        <Button asChild size="sm" variant="ghost">
+          <Link href="/year">See the year</Link>
+        </Button>
+      }
+    >
+      <div className="px-4 pb-4 sm:px-5">
+        <ActivityGraph
+          year={year}
+          habits={habits}
+          entries={entries}
+          today={today}
+          selected={date}
+          weekStartsOn={weekStartsOn}
+          onPick={onPick}
+          note={
+            run > 1 ? (
+              <span className="flex items-center gap-1.5">
+                <FlameIcon weight="fill" className="size-4 text-reward" aria-hidden />
+                {run} good days in a row
+              </span>
+            ) : today < `${year}-01-01` ? (
+              "The first square opens on 1 January"
+            ) : (
+              "More colour, better day"
+            )
+          }
+        />
+      </div>
+    </Panel>
+  );
 }
 
 function Panel({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
@@ -286,6 +318,9 @@ function BlockList({ date, today }: { date: ISODate; today: ISODate }) {
   const blocks = blocksOn(useStore((s) => s.blocks), date);
   const kept = useStore((s) => s.keptBlocks[date]) ?? [];
   const running = useStore((s) => s.focus);
+  const habits = activeHabits(useStore((s) => s.habits));
+  const dayEndsAt = useStore((s) => s.settings.dayEndsAt);
+  const now = useNow();
   const { setBlockKept, startFocus } = useStore.getState();
   const [draft, setDraft] = useState<BlockDraft | null>(null);
 
@@ -299,6 +334,16 @@ function BlockList({ date, today }: { date: ISODate; today: ISODate }) {
         </Button>
       }
     >
+      <div className="px-4 pt-1 pb-3 sm:px-5">
+        <DayRibbon
+          date={date}
+          blocks={blocks}
+          habits={habits}
+          keptIds={kept}
+          now={date === today ? toMinutes(clockOf(now)) : null}
+          dayEndsAt={dayEndsAt}
+        />
+      </div>
       {blocks.length === 0 ? (
         <p className="px-4 pb-4 text-muted-foreground sm:px-5">Plan a few hours, such as no phone from 10 PM.</p>
       ) : (

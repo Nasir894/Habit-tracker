@@ -33,6 +33,7 @@ Then open http://localhost:3000.
 
 - **A day ends at 3 AM** by default (change it in Settings), so a 12:20 AM bedtime counts for the evening before.
 - **Success rate** is days done out of days planned. A past day with nothing logged counts as missed. Today only counts once it is logged.
+- **A good day** is one with 70% or more of its habits done. The activity graph on Today and Year uses its two strongest colours for good days, and the last one only when everything is done.
 - **Prayers** count one by one: 4 of 5 is 80% of that day. A streak needs all five.
 - **A percentage reward** unlocks the moment enough days are done. 70% of January is 22 of 31 nights, so it can unlock on the 22nd. It stays claimable after the month ends.
 - **Saved data** is checked when it loads. If it cannot be read, a copy is kept and can be downloaded.

@@ -43,10 +43,10 @@
 
   /* Year squares, from nothing done to everything done. */
   --level-0: #dfe7e3;
-  --level-1: #b5dccb;
-  --level-2: #78c0a5;
-  --level-3: #329275;
-  --level-4: #0b6b52;
+  --level-1: #86d9b6;
+  --level-2: #3fbe8d;
+  --level-3: #118f63;
+  --level-4: #05553f;
 }
 
 .dark {
@@ -84,10 +84,10 @@
   --habit-red: #eb6263;
 
   --level-0: #24312d;
-  --level-1: #174a3b;
-  --level-2: #1c7359;
-  --level-3: #2a9b78;
-  --level-4: #55d3a9;
+  --level-1: #176248;
+  --level-2: #17906a;
+  --level-3: #2bc08d;
+  --level-4: #7df5c9;
 }
 
 @theme inline {

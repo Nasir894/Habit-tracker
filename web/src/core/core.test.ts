@@ -3,7 +3,7 @@ import { badgeProgress } from "./badges";
 import { blockMinutes, daySegments } from "./blocks";
 import { addDays, dayOf, eachDay, formatTime, isISODate, periodOf } from "./dates";
 import { goalPace, goalProgress } from "./goals";
-import { scoreOf, statusOf, streaks, summarizeDay, tally, unitName } from "./habits";
+import { scoreOf, statusOf, streaks, summarizeDay, summarizeYear, tally, unitName } from "./habits";
 import { EVERY_DAY } from "./presets";
 import { openRounds, rewardRounds } from "./rewards";
 import { emptyData, makeBackup, readBackup } from "./schema";
@@ -281,6 +281,29 @@ describe("day summary", () => {
     const entries = { bed: { "2027-01-01": onTime }, prayer: { "2027-01-01": { parts: ["Fajr"] } } };
     expect(summarizeDay([bed, prayer], entries, "2027-01-01")).toEqual({ planned: 2, done: 1, logged: 2, score: 0.6 });
     expect(summarizeDay([bed], entries, "2026-12-01").score).toBeNull();
+  });
+});
+
+describe("year summary", () => {
+  const all = [bed, prayer];
+  const entries = {
+    // 5 Jan has 3 of 5 prayers (80% of the day), 6 Jan has a late bedtime (50%). The other days are full.
+    bed: { ...fill("2027-01-01", "2027-01-05", onTime), "2027-01-06": late, "2027-01-07": onTime },
+    prayer: {
+      ...fill("2027-01-01", "2027-01-07", { parts: prayer.parts }),
+      "2027-01-05": { parts: prayer.parts.slice(0, 3) },
+    },
+  };
+
+  it("counts good days, full days and runs", () => {
+    expect(summarizeYear(all, entries, 2027, "2027-01-07")).toEqual({ kept: 12, good: 6, full: 5, run: 1, best: 5 });
+  });
+  it("keeps the run while today is still open, and ends it the day after", () => {
+    expect(summarizeYear(all, entries, 2027, "2027-01-08").run).toBe(1);
+    expect(summarizeYear(all, entries, 2027, "2027-01-09").run).toBe(0);
+  });
+  it("is empty before the year starts", () => {
+    expect(summarizeYear(all, entries, 2027, "2026-12-31")).toEqual({ kept: 0, good: 0, full: 0, run: 0, best: 0 });
   });
 });
 

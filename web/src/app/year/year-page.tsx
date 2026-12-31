@@ -2,17 +2,19 @@
 
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { eachDay, formatDate, periodOf } from "@/core/dates";
-import { activeHabits, summarizeDay, tally } from "@/core/habits";
-import type { Entry, Habit, ISODate } from "@/core/types";
+import { useMemo, useState } from "react";
+import { formatDate, minDate, periodOf } from "@/core/dates";
+import { activeHabits, GOOD_DAY, streaks, summarizeYear, tally } from "@/core/habits";
+import type { Habit, ISODate } from "@/core/types";
+import { ActivityGraph } from "@/components/charts/activity-graph";
 import { MonthBars, type MonthRate } from "@/components/charts/month-bars";
-import { YearGrid, YearLegend } from "@/components/charts/year-grid";
 import { HabitTile } from "@/components/habit-tile";
 import { PageHeader } from "@/components/page-header";
+import { Stat, Stats } from "@/components/stat";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { countText, percentText } from "@/lib/format";
 import { useToday } from "@/lib/hooks";
 import { useStore } from "@/lib/store";
 import { trackerYear } from "@/lib/year";
@@ -24,7 +26,8 @@ function monthsOf(year: number) {
 export function YearPage() {
   const router = useRouter();
   const today = useToday();
-  const habits = activeHabits(useStore((s) => s.habits));
+  const allHabits = useStore((s) => s.habits);
+  const habits = useMemo(() => activeHabits(allHabits), [allHabits]);
   const entries = useStore((s) => s.entries);
   const weekStartsOn = useStore((s) => s.settings.weekStartsOn);
   const [year, setYear] = useState(() => trackerYear(today));
@@ -69,25 +72,25 @@ export function YearPage() {
           </div>
         }
       >
-        {summary(scope, entries, year, today)}
+        Each square is a day, with more colour for a better one. Pick one to open it.
       </PageHeader>
 
-      <section className="rounded-xl border bg-card p-4 sm:p-6">
-        <div className="mb-6">
-          <YearLegend habit={habit} />
-        </div>
-        <YearGrid
+      <section className="mb-6 rounded-xl border bg-card p-4 sm:p-6">
+        <ActivityGraph
           year={year}
           habits={habits}
           entries={entries}
           habit={habit}
           today={today}
+          selected={today}
           weekStartsOn={weekStartsOn}
           onPick={(date) => router.push(date === today ? "/" : `/?d=${date}`)}
         />
       </section>
 
-      <section className="mt-6 rounded-xl border bg-card p-4 sm:p-6">
+      {habit ? <HabitStats habit={habit} year={year} today={today} /> : <DayStats habits={habits} year={year} today={today} />}
+
+      <section className="rounded-xl border bg-card p-4 sm:p-6">
         <h2 className="mb-6 text-lg font-bold">Success rate by month</h2>
         <MonthBars months={rates} target={habit?.target} color={habit?.color} current={today.slice(0, 7)} />
       </section>
@@ -97,14 +100,38 @@ export function YearPage() {
   );
 }
 
-function summary(habits: Habit[], entries: Record<string, Record<ISODate, Entry>>, year: number, today: ISODate): string {
-  const last = `${year}-12-31` < today ? `${year}-12-31` : today;
-  const full = eachDay(`${year}-01-01`, last).filter((date) => {
-    const day = summarizeDay(habits, entries, date);
-    return day.planned > 0 && day.done === day.planned;
-  }).length;
-  if (full === 0) return "Every square is a day. It gets darker the more you get done. Pick one to open that day.";
-  return `${full} full ${full === 1 ? "day" : "days"} so far. Pick a square to open that day.`;
+function DayStats({ habits, year, today }: { habits: Habit[]; year: number; today: ISODate }) {
+  const entries = useStore((s) => s.entries);
+  const { kept, good, full, run, best } = summarizeYear(habits, entries, year, today);
+  if (kept === 0) return null;
+  const inRow = (count: number) => `good ${count === 1 ? "day" : "days"} in a row`;
+  return (
+    <Stats>
+      <Stat label="Good days" value={good} note={`${GOOD_DAY * 100}% or more done`} />
+      <Stat label="Full days" value={full} note="every habit done" />
+      <Stat label={today > `${year}-12-31` ? "Run at year end" : "Current run"} value={run} note={inRow(run)} />
+      <Stat label="Longest run" value={best} note={inRow(best)} />
+    </Stats>
+  );
+}
+
+function HabitStats({ habit, year, today }: { habit: Habit; year: number; today: ISODate }) {
+  const entries = useStore((s) => s.entries[habit.id]);
+  const first = `${year}-01-01`;
+  const last = minDate(today, `${year}-12-31`);
+  const total = tally(habit, entries, first, last, today);
+  if (total.possible === 0) return null;
+  const { full } = summarizeYear([habit], { [habit.id]: entries ?? {} }, year, today);
+  const streak = streaks(habit, entries, last, first);
+  const inRow = (count: number) => `${count === 1 ? "day" : "days"} in a row`;
+  return (
+    <Stats>
+      <Stat label="Success rate" value={percentText(total)} note={countText(habit, total)} />
+      <Stat label="Full days" value={full} note="done completely" />
+      <Stat label={today > last ? "Streak at year end" : "Current streak"} value={streak.current} note={inRow(streak.current)} />
+      <Stat label="Longest streak" value={streak.best} note={inRow(streak.best)} />
+    </Stats>
+  );
 }
 
 /** The same numbers as the charts, readable without colour or hover. */
