@@ -1,0 +1,4 @@
+<resources>
+  <color name="guard_background">#0d1513</color>
+  <bool name="guard_light">false</bool>
+</resources>

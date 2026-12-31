@@ -72,7 +72,7 @@ function RuleForm({ draft, onDone }: { draft: RuleDraft; onDone: () => void }) {
     <>
       <SheetHeader title={now ? "Block now" : draft.id ? "Edit rule" : "New rule"} onClose={onDone} />
 
-      <Field label="What to block" hint={TARGET_HINTS[target]}>
+      <Field label="What to block" hint={target === "apps" && !now ? "Only the apps you pick close." : TARGET_HINTS[target]}>
         <Segments label="What to block" value={target} onChange={setTarget} options={TARGETS} />
       </Field>
       {target === "apps" && <AppsField title="Apps to block" value={apps} onChange={setApps} />}
@@ -127,8 +127,8 @@ function RuleForm({ draft, onDone }: { draft: RuleDraft; onDone: () => void }) {
         onChange={setStrict}
       />
 
-      {tried && problem && <ErrorText>{problem}</ErrorText>}
       <SheetFooter
+        problem={tried && problem}
         save={now ? `Block for ${formatDuration(length)}` : draft.id ? "Save changes" : "Add rule"}
         onSave={save}
         remove={draft.id && "Delete rule"}
@@ -139,11 +139,6 @@ function RuleForm({ draft, onDone }: { draft: RuleDraft; onDone: () => void }) {
       />
     </>
   );
-}
-
-function ErrorText({ children }: { children: string }) {
-  const { c } = useTheme();
-  return <Text size="sm" color={c.destructive} accessibilityLiveRegion="polite">{children}</Text>;
 }
 
 function endTime(minutes: number): string {

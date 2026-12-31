@@ -182,6 +182,8 @@ export function Screen({
         )}
         {children}
       </ScrollView>
+      {/* Keeps the clock and battery readable while the page scrolls under them. */}
+      <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: top, backgroundColor: c.background }} />
     </KeyboardAvoidingView>
   );
 }

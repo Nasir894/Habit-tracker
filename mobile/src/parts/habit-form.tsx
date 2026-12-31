@@ -146,7 +146,7 @@ function HabitForm({ habit, today, onDone }: { habit?: Habit; today: ISODate; on
         <DateField label="Start date" value={draft.startDate} onChange={(startDate) => set({ startDate })} />
       </Field>
 
-      <SheetFooter save={habit ? "Save changes" : "Add habit"} onSave={save} />
+      <SheetFooter save={habit ? "Save changes" : "Add habit"} onSave={save} problem={tried && Object.values(errors).find(Boolean)} />
     </>
   );
 }

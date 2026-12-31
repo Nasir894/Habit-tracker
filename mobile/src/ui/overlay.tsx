@@ -1,5 +1,5 @@
-import { useEffect, useId, useLayoutEffect, useState, type ReactNode } from "react";
-import { AccessibilityInfo, Animated, BackHandler, Easing, KeyboardAvoidingView, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useState, type ReactNode } from "react";
+import { AccessibilityInfo, Animated, BackHandler, Easing, Keyboard, KeyboardAvoidingView, Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { create } from "zustand";
 import { Button, Heading, Text } from "./kit";
@@ -136,12 +136,28 @@ function useEnter(duration = 220) {
 
 const FILL = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 } as const;
 
+/** The keyboard covers the bar at the bottom of the phone, so no room is needed for that bar then. */
+function useKeyboardOpen() {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const events = [Keyboard.addListener("keyboardDidShow", () => setOpen(true)), Keyboard.addListener("keyboardDidHide", () => setOpen(false))];
+    return () => events.forEach((event) => event.remove());
+  }, []);
+  return open;
+}
+
+/** Lets the form inside a sheet put its main button in the part that stays in sight. */
+const FooterSlot = createContext<(footer: ReactNode) => void>(() => {});
+
 function LayerView({ layer }: { layer: Layer }) {
   const { c } = useTheme();
-  const { top, bottom } = useSafeAreaInsets();
+  const { top, bottom: bar } = useSafeAreaInsets();
+  const bottom = useKeyboardOpen() ? 0 : bar;
   const { height } = useWindowDimensions();
   const enter = useEnter();
   const sheet = layer.kind === "sheet";
+  const [formFooter, setFormFooter] = useState<ReactNode>(null);
+  const footer = layer.footer ?? formFooter;
   return (
     <View style={FILL} accessibilityViewIsModal>
       <Animated.View style={[FILL, { backgroundColor: "#000", opacity: enter.interpolate({ inputRange: [0, 1], outputRange: [0, 0.5] }) }]}>
@@ -164,11 +180,11 @@ function LayerView({ layer }: { layer: Layer }) {
           <ScrollView
             keyboardShouldPersistTaps="handled"
             style={{ flexGrow: 0 }}
-            contentContainerStyle={{ padding: 20, paddingBottom: sheet && !layer.footer ? bottom + 20 : 20, gap: sheet ? 20 : 8 }}
+            contentContainerStyle={{ padding: 20, paddingBottom: sheet && !footer ? bottom + 20 : 20, gap: sheet ? 20 : 8 }}
           >
-            {layer.node}
+            <FooterSlot.Provider value={setFormFooter}>{layer.node}</FooterSlot.Provider>
           </ScrollView>
-          {layer.footer && <View style={{ padding: 20, paddingTop: 12, paddingBottom: bottom + 16, borderTopWidth: 1, borderTopColor: c.border }}>{layer.footer}</View>}
+          {footer && <View style={{ padding: 20, paddingTop: 12, paddingBottom: bottom + 14, borderTopWidth: 1, borderTopColor: c.border }}>{footer}</View>}
         </Animated.View>
       </KeyboardAvoidingView>
     </View>
@@ -188,14 +204,20 @@ export function SheetHeader({ title, children, onClose }: { title: string; child
   );
 }
 
-/** The buttons at the end of a form. */
-export function SheetFooter({ save, onSave, remove, onRemove, disabled }: { save: string; onSave: () => void; remove?: string; onRemove?: () => void; disabled?: boolean }) {
-  return (
-    <View style={{ gap: 6, marginTop: 4 }}>
-      <Button size="lg" onPress={onSave} disabled={disabled}>{save}</Button>
-      {remove && onRemove && <Button variant="danger" onPress={onRemove}>{remove}</Button>}
-    </View>
-  );
+/** The buttons of a form. The main one stays in sight below the form; removing is at the end of it. */
+export function SheetFooter({ save, onSave, remove, onRemove, disabled, problem }: { save: string; onSave: () => void; remove?: string; onRemove?: () => void; disabled?: boolean; problem?: string | false | null }) {
+  const { c } = useTheme();
+  const setFooter = useContext(FooterSlot);
+  useLayoutEffect(() => {
+    setFooter(
+      <View style={{ gap: 10 }}>
+        {problem && <Text size="sm" color={c.destructive} accessibilityLiveRegion="polite">{problem}</Text>}
+        <Button size="lg" onPress={onSave} disabled={disabled}>{save}</Button>
+      </View>,
+    );
+  });
+  useLayoutEffect(() => () => setFooter(null), [setFooter]);
+  return remove && onRemove ? <Button variant="danger" onPress={onRemove}>{remove}</Button> : null;
 }
 
 function Messages({ messages }: { messages: Message[] }) {

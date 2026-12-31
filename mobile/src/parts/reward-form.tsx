@@ -39,6 +39,7 @@ function RewardForm({ reward, today, onDone }: { reward?: Reward; today: ISODate
   const habit = habits.find((h) => h.id === habitId);
   const days = Number(length);
   const lengthError = type === "streak" && !(Number.isInteger(days) && days >= 1 && days <= 366) ? "Enter a number from 1 to 366." : undefined;
+  const problem = title.trim() ? lengthError : "Say what you will get.";
   const next: Reward = {
     id: reward?.id ?? "preview",
     title: title.trim(),
@@ -64,7 +65,7 @@ function RewardForm({ reward, today, onDone }: { reward?: Reward; today: ISODate
       <View style={{ flexDirection: "row", gap: 12 }}>
         <IconPicker value={icon} onChange={setIcon} />
         <View style={{ flex: 1 }}>
-          <Field label="Reward" error={tried && !title.trim() ? "Say what you will get." : undefined}>
+          <Field label="Reward" error={tried && !title.trim() ? problem : undefined}>
             <Input label="Reward" value={title} maxLength={80} placeholder="New shoes" onChangeText={setTitle} />
           </Field>
         </View>
@@ -104,6 +105,7 @@ function RewardForm({ reward, today, onDone }: { reward?: Reward; today: ISODate
       <SheetFooter
         save={reward ? "Save changes" : "Add reward"}
         onSave={save}
+        problem={tried && problem}
         remove={reward && "Delete reward"}
         onRemove={() => {
           deleteReward(reward!.id);

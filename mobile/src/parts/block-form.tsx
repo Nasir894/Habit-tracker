@@ -31,10 +31,11 @@ function BlockForm({ initial, onDone }: { initial: BlockDraft; onDone: () => voi
 
   const repeats = draft.date === undefined;
   const noDays = repeats && draft.days.length === 0;
+  const problem = !draft.title.trim() ? "Give this block a name." : noDays ? "Pick at least one day." : undefined;
 
   const save = () => {
     setTried(true);
-    if (!draft.title.trim() || noDays) return;
+    if (problem) return;
     const { date, ...rest } = draft;
     const id = draft.id ?? newId();
     saveBlock({ ...rest, id, title: draft.title.trim(), ...(date ? { date, days: [] } : {}) });
@@ -59,7 +60,7 @@ function BlockForm({ initial, onDone }: { initial: BlockDraft; onDone: () => voi
       <View style={{ flexDirection: "row", gap: 12 }}>
         <IconPicker value={draft.icon} color={draft.color} onChange={(icon) => set({ icon })} />
         <View style={{ flex: 1 }}>
-          <Field label="Name" error={tried && !draft.title.trim() ? "Give this block a name." : undefined}>
+          <Field label="Name" error={tried && !draft.title.trim() ? problem : undefined}>
             <Input label="Name" value={draft.title} maxLength={80} placeholder="Deep work" onChangeText={(title) => set({ title })} />
           </Field>
         </View>
@@ -93,6 +94,7 @@ function BlockForm({ initial, onDone }: { initial: BlockDraft; onDone: () => voi
       <SheetFooter
         save={draft.id ? "Save changes" : "Add block"}
         onSave={save}
+        problem={tried && problem}
         remove={draft.id ? (repeats ? "Delete on all days" : "Delete") : undefined}
         onRemove={() => {
           deleteBlock(draft.id!);

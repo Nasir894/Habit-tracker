@@ -106,6 +106,7 @@ function GoalForm({ goal, today, onDone }: { goal?: Goal; today: ISODate; onDone
       <SheetFooter
         save={goal ? "Save changes" : "Add goal"}
         onSave={save}
+        problem={tried && (errors.title ?? errors.target ?? errors.due)}
         remove={goal && "Delete goal"}
         onRemove={() => {
           deleteGoal(goal!.id);

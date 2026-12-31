@@ -1,0 +1,7 @@
+<resources>
+  <!-- Dark buttons on a light bar only exist from this version on. -->
+  <style name="Guard.Block" parent="Guard.Block.Base">
+    <item name="android:navigationBarColor">@android:color/transparent</item>
+    <item name="android:windowLightNavigationBar">@bool/guard_light</item>
+  </style>
+</resources>

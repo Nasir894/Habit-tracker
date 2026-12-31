@@ -84,7 +84,6 @@ class GuardModule : Module() {
     val folder = File(context.cacheDir, "app-icons").apply { mkdirs() }
     return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
       .distinctBy { it.activityInfo.packageName }
-      .filter { it.activityInfo.packageName != context.packageName }
       .map { entry ->
         val name = entry.activityInfo.packageName
         val updated = runCatching { pm.getPackageInfo(name, 0).lastUpdateTime }.getOrDefault(0L)

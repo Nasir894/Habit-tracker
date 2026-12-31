@@ -2,9 +2,15 @@
   <string name="guard_service">App and Reels blocker</string>
   <string name="guard_service_summary">Closes the apps you chose to block</string>
   <string name="guard_service_description">Sees which app is open, so it can close the apps, Reels and Shorts you chose to block. It does not read or save what you type or see, and nothing leaves your phone.</string>
-  <style name="Guard.Block" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+  <!-- The block screen appears over other apps, so it starts in its own colour instead of flashing grey. -->
+  <color name="guard_background">#f2f6f4</color>
+  <bool name="guard_light">true</bool>
+  <style name="Guard.Block" parent="Guard.Block.Base" />
+  <style name="Guard.Block.Base" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+    <item name="android:windowBackground">@color/guard_background</item>
     <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+    <item name="android:windowLightStatusBar">@bool/guard_light</item>
     <item name="android:statusBarColor">@android:color/transparent</item>
-    <item name="android:navigationBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">#000000</item>
   </style>
 </resources>

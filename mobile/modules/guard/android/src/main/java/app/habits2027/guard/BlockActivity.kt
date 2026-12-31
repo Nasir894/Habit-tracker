@@ -196,6 +196,7 @@ class BlockActivity : Activity() {
   }.getOrDefault("This app")
 
   private fun duration(minutes: Int): String = when {
+    minutes == 1 -> "minute"
     minutes < 60 -> "$minutes minutes"
     minutes % 60 == 0 -> if (minutes == 60) "hour" else "${minutes / 60} hours"
     else -> "${minutes / 60}h ${minutes % 60}m"
@@ -239,7 +240,7 @@ class BlockActivity : Activity() {
 private class Look(private val context: Context) {
   private val dark =
     context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-  val background = Color.parseColor(if (dark) "#0d1513" else "#f2f6f4")
+  val background = context.getColor(R.color.guard_background)
   val ink = Color.parseColor(if (dark) "#e8efec" else "#13211c")
   val soft = Color.parseColor(if (dark) "#96a8a1" else "#586a63")
   private val primary = Color.parseColor(if (dark) "#3dbd96" else "#0b6b52")
