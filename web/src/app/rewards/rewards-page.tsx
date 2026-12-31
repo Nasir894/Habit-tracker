@@ -3,20 +3,22 @@
 import { CheckIcon, PencilSimpleIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { pickData } from "@/core/actions";
 import { BADGES, badgeProgress } from "@/core/badges";
 import { formatDate, formatDuration } from "@/core/dates";
 import { activeHabits } from "@/core/habits";
 import type { RewardRound } from "@/core/rewards";
+import { type RewardView, roundName } from "@/core/rewards";
 import type { ISODate, Reward } from "@/core/types";
 import { Glyph } from "@/components/glyph";
 import { Empty, PageHeader } from "@/components/page-header";
 import { RewardDialog } from "@/components/reward-form";
-import { RewardMeter, roundName } from "@/components/reward-meter";
+import { RewardMeter } from "@/components/reward-meter";
 import { Button } from "@/components/ui/button";
 import { celebrate } from "@/lib/confetti";
 import { useToday } from "@/lib/hooks";
-import { useRewardViews, type RewardView } from "@/lib/rewards";
-import { pickData, useStore } from "@/lib/store";
+import { useRewardViews } from "@/lib/rewards";
+import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export function RewardsPage() {

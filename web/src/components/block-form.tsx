@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { blockMinutes } from "@/core/blocks";
+import { BLOCK_IDEAS, type BlockDraft, blockMinutes } from "@/core/blocks";
 import { formatDate, formatDuration } from "@/core/dates";
 import { EVERY_DAY } from "@/core/presets";
-import type { Block, ISODate } from "@/core/types";
 import { ColorPicker, DayPicker, Field, FieldGroup, IconPicker } from "@/components/pickers";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -12,19 +11,6 @@ import { Input } from "@/components/ui/input";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { newId } from "@/lib/id";
 import { useStore } from "@/lib/store";
-
-export type BlockDraft = Omit<Block, "id"> & { id?: string };
-
-export function newBlock(date: ISODate, start = "09:00", end = "10:00"): BlockDraft {
-  return { title: "", icon: "Timer", color: "aqua", start, end, days: [], date };
-}
-
-const IDEAS: Pick<Block, "title" | "icon" | "color" | "start" | "end">[] = [
-  { title: "Deep work", icon: "Laptop", color: "blue", start: "09:00", end: "11:00" },
-  { title: "No phone", icon: "DeviceMobileSlash", color: "violet", start: "22:00", end: "23:30" },
-  { title: "Exercise", icon: "Barbell", color: "green", start: "18:00", end: "19:00" },
-  { title: "Reading", icon: "BookOpen", color: "magenta", start: "21:00", end: "21:30" },
-];
 
 export function BlockDialog({ draft, onClose }: { draft: BlockDraft | null; onClose: () => void }) {
   return (
@@ -67,7 +53,7 @@ function BlockForm({ initial, onDone }: { initial: BlockDraft; onDone: () => voi
 
       {!draft.id && (
         <div className="flex flex-wrap gap-2">
-          {IDEAS.map((idea) => (
+          {BLOCK_IDEAS.map((idea) => (
             <Button key={idea.title} type="button" size="sm" variant="outline" onClick={() => set(idea)}>
               {idea.title}
             </Button>

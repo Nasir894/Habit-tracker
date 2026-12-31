@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { eachDay, formatDate, periodOf } from "@/core/dates";
 import { activeHabits, summarizeDay, tally } from "@/core/habits";
+import { trackerYear } from "@/core/text";
 import type { Entry, Habit, ISODate } from "@/core/types";
 import { MonthBars, type MonthRate } from "@/components/charts/month-bars";
 import { YearGrid, YearLegend } from "@/components/charts/year-grid";
@@ -15,7 +16,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToday } from "@/lib/hooks";
 import { useStore } from "@/lib/store";
-import { trackerYear } from "@/lib/year";
 
 function monthsOf(year: number) {
   return Array.from({ length: 12 }, (_, i) => periodOf(`${year}-${String(i + 1).padStart(2, "0")}-01`, "month"));

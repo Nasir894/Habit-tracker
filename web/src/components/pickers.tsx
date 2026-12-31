@@ -2,9 +2,11 @@
 
 import { CheckIcon } from "@phosphor-icons/react";
 import { useId, useState, type ReactNode } from "react";
-import { formatDate, weekdayOrder } from "@/core/dates";
+import { weekdayOrder } from "@/core/dates";
+import { ICON_GROUPS } from "@/core/icons";
+import { weekdayName } from "@/core/text";
 import { HABIT_COLORS, type HabitColor, type Weekday } from "@/core/types";
-import { Glyph, ICON_GROUPS } from "@/components/glyph";
+import { Glyph } from "@/components/glyph";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { hue } from "@/lib/colors";
@@ -134,11 +136,6 @@ export function ColorPicker({ value, onChange }: { value: HabitColor; onChange: 
   );
 }
 
-/** 2027-01-03 is a Sunday, so weekday n falls on day 3 + n. */
-export function weekdayName(day: Weekday, style: "short" | "long" = "short"): string {
-  return formatDate(`2027-01-0${3 + day}`, { weekday: style });
-}
-
 export function DayPicker({ value, onChange }: { value: Weekday[]; onChange: (days: Weekday[]) => void }) {
   const weekStartsOn = useStore((s) => s.settings.weekStartsOn);
   return (
@@ -165,13 +162,3 @@ export function DayPicker({ value, onChange }: { value: Weekday[]; onChange: (da
   );
 }
 
-/** "Every day", "Weekdays" or "Mon, Wed, Fri" */
-export function describeDays(days: Weekday[], weekStartsOn: Weekday): string {
-  if (days.length === 7) return "Every day";
-  if (days.length === 5 && !days.includes(0) && !days.includes(6)) return "Weekdays";
-  if (days.length === 2 && days.includes(0) && days.includes(6)) return "Weekends";
-  return weekdayOrder(weekStartsOn)
-    .filter((d) => days.includes(d))
-    .map((d) => weekdayName(d))
-    .join(", ");
-}

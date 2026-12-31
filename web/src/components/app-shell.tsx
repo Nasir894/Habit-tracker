@@ -8,6 +8,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { daysBetween } from "@/core/dates";
+import { trackerYear } from "@/core/text";
 import type { ISODate } from "@/core/types";
 import { DamagedDataNotice } from "@/components/damaged-data-notice";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,6 @@ import { useToday } from "@/lib/hooks";
 import { useRewardViews } from "@/lib/rewards";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { trackerYear } from "@/lib/year";
 
 interface NavItem {
   href: string;

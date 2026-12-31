@@ -2,8 +2,9 @@
 
 import { PlusIcon, XIcon } from "@phosphor-icons/react";
 import { useState, type FormEvent } from "react";
-import { EVERY_DAY, PRESETS } from "@/core/presets";
 import { isISODate } from "@/core/dates";
+import { type HabitFields, KIND_HINTS, toFields, toHabit } from "@/core/habit-form";
+import { PRESETS } from "@/core/presets";
 import type { Habit, HabitKind, ISODate } from "@/core/types";
 import { HabitTile } from "@/components/habit-tile";
 import { ColorPicker, DayPicker, Field, FieldGroup, IconPicker } from "@/components/pickers";
@@ -16,70 +17,6 @@ import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { newId } from "@/lib/id";
 import { useStore } from "@/lib/store";
-
-/** Every field of every kind, so switching kinds never loses what was typed. */
-interface Draft {
-  kind: HabitKind;
-  name: string;
-  icon: string;
-  color: Habit["color"];
-  days: Habit["days"];
-  target: number;
-  startDate: ISODate;
-  start: string;
-  end: string;
-  earlyCounts: boolean;
-  parts: string[];
-  partUnit: string;
-  hasLimit: boolean;
-  /** Text as typed, so the field can be empty while editing. */
-  limit: string;
-}
-
-type HabitLike = Omit<Partial<Habit>, "kind"> & Pick<Habit, "kind">;
-
-function toDraft(habit: HabitLike | null, today: ISODate): Draft {
-  const window = habit?.kind === "window" ? (habit as Partial<Extract<Habit, { kind: "window" }>>) : null;
-  const check = habit?.kind === "check" ? (habit as Partial<Extract<Habit, { kind: "check" }>>) : null;
-  const avoid = habit?.kind === "avoid" ? (habit as Partial<Extract<Habit, { kind: "avoid" }>>) : null;
-  return {
-    kind: habit?.kind ?? "check",
-    name: habit?.name ?? "",
-    icon: habit?.icon ?? "Star",
-    color: habit?.color ?? "blue",
-    days: habit?.days ?? EVERY_DAY,
-    target: habit?.target ?? 70,
-    startDate: habit?.startDate ?? today,
-    start: window?.start ?? "23:30",
-    end: window?.end ?? "00:00",
-    earlyCounts: window?.earlyCounts ?? false,
-    parts: check?.parts ?? [],
-    partUnit: check?.partUnit ?? "",
-    hasLimit: avoid?.limitMinutes != null,
-    limit: String(avoid?.limitMinutes ?? 60),
-  };
-}
-
-function toHabit(draft: Draft, id: string, archived?: boolean): Habit {
-  const base = {
-    id,
-    name: draft.name.trim(),
-    icon: draft.icon,
-    color: draft.color,
-    days: draft.days,
-    target: draft.target,
-    startDate: draft.startDate,
-    ...(archived ? { archived } : {}),
-  };
-  if (draft.kind === "window") {
-    return { ...base, kind: "window", start: draft.start, end: draft.end, earlyCounts: draft.earlyCounts };
-  }
-  if (draft.kind === "avoid") {
-    return { ...base, kind: "avoid", limitMinutes: draft.hasLimit ? Number(draft.limit) : null };
-  }
-  const parts = [...new Set(draft.parts.map((p) => p.trim()).filter(Boolean))];
-  return { ...base, kind: "check", parts, ...(draft.partUnit && parts.length > 0 ? { partUnit: draft.partUnit } : {}) };
-}
 
 export function HabitDialog({
   open,
@@ -102,18 +39,12 @@ export function HabitDialog({
   );
 }
 
-const KIND_HINTS: Record<HabitKind, string> = {
-  check: "Tick it off when you have done it.",
-  window: "Log the time. It counts when it falls inside your window.",
-  avoid: "Mark the day clean, or keep it under a daily limit.",
-};
-
 function HabitForm({ habit, today, onDone }: { habit?: Habit; today: ISODate; onDone: () => void }) {
   const saveHabit = useStore((s) => s.saveHabit);
   const existing = useStore((s) => s.habits);
-  const [draft, setDraft] = useState(() => toDraft(habit ?? null, today));
+  const [draft, setDraft] = useState(() => toFields(habit ?? null, today));
   const [tried, setTried] = useState(false);
-  const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
+  const set = (patch: Partial<HabitFields>) => setDraft((d) => ({ ...d, ...patch }));
 
   const presets = habit ? [] : PRESETS.filter((p) => !existing.some((h) => h.name === p.habit.name));
   const nameError = tried && !draft.name.trim() ? "Give your habit a name." : undefined;
@@ -147,7 +78,7 @@ function HabitForm({ habit, today, onDone }: { habit?: Habit; today: ISODate; on
             <button
               key={preset.key}
               type="button"
-              onClick={() => setDraft(toDraft(preset.habit, today))}
+              onClick={() => setDraft(toFields(preset.habit, today))}
               className="flex items-center gap-2 rounded-lg border border-input py-1 pr-3 pl-1 text-sm font-medium outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               <HabitTile habit={preset.habit} className="size-7 rounded-md [&_svg]:size-4" />

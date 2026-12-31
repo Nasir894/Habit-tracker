@@ -1,4 +1,4 @@
-import { addDays, maxDate, periodOf } from "./dates";
+import { addDays, formatDate, maxDate, periodOf } from "./dates";
 import { streaks, tally } from "./habits";
 import type { Entry, Habit, ISODate, Reward, Weekday } from "./types";
 
@@ -93,4 +93,36 @@ export function openRounds(rounds: RewardRound[]): { ready: RewardRound[]; curre
     ready: rounds.filter((r) => r.state === "ready"),
     current: rounds[0] && rounds[0].state !== "ready" ? rounds[0] : undefined,
   };
+}
+
+export interface RewardView {
+  reward: Reward;
+  habit: Habit;
+  rounds: RewardRound[];
+  ready: RewardRound[];
+  current?: RewardRound;
+}
+
+/** Every reward with its habit and how far along it is. */
+export function rewardViews(
+  rewards: Reward[],
+  habits: Habit[],
+  entries: Record<string, Record<ISODate, Entry>>,
+  today: ISODate,
+  weekStartsOn: Weekday,
+): RewardView[] {
+  return rewards.flatMap((reward) => {
+    const habit = habits.find((h) => h.id === reward.habitId);
+    if (!habit) return [];
+    const rounds = rewardRounds(reward, habit, entries[habit.id], today, weekStartsOn);
+    return [{ reward, habit, rounds, ...openRounds(rounds) }];
+  });
+}
+
+export function roundName(view: RewardView, round: RewardRound): string {
+  const { rule } = view.reward;
+  if (rule.type === "streak") return `${rule.length} in a row`;
+  if (rule.period === "month") return formatDate(round.start, { month: "long", year: "numeric" });
+  if (rule.period === "year") return round.start.slice(0, 4);
+  return `${formatDate(round.start, { day: "numeric", month: "short" })} to ${formatDate(round.end, { day: "numeric", month: "short" })}`;
 }

@@ -2,9 +2,10 @@
 
 import { CaretLeftIcon, CaretRightIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
+import { type BlockDraft, newBlock } from "@/core/blocks";
 import { addDays, clockOf, dayOf, eachDay, formatDate, periodOf, toMinutes } from "@/core/dates";
 import type { ISODate } from "@/core/types";
-import { BlockDialog, newBlock, type BlockDraft } from "@/components/block-form";
+import { BlockDialog } from "@/components/block-form";
 import { BlockGrid } from "@/components/block-grid";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";

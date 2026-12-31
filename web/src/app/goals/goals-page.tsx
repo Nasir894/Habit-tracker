@@ -2,8 +2,8 @@
 
 import { CheckIcon, PencilSimpleIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
-import { daysBetween, formatDate } from "@/core/dates";
 import { goalAmount, goalPace, goalProgress } from "@/core/goals";
+import { dueText, formatAmount } from "@/core/text";
 import type { Goal, ISODate, NumberGoal, StepsGoal } from "@/core/types";
 import { GoalAmountInput } from "@/components/goal-amount-input";
 import { GoalDialog } from "@/components/goal-form";
@@ -11,7 +11,6 @@ import { HabitTile } from "@/components/habit-tile";
 import { Empty, PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { hue } from "@/lib/colors";
-import { formatAmount } from "@/lib/format";
 import { useToday } from "@/lib/hooks";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -67,15 +66,6 @@ export function GoalsPage() {
       />
     </>
   );
-}
-
-function dueText(goal: Goal, today: ISODate): string {
-  const left = daysBetween(today, goal.dueDate);
-  const due = formatDate(goal.dueDate, { day: "numeric", month: "short", year: "numeric" });
-  if (goalProgress(goal) >= 1) return "Done";
-  if (left < 0) return `Was due ${due}`;
-  if (left === 0) return "Due today";
-  return `By ${due}, ${left} ${left === 1 ? "day" : "days"} left`;
 }
 
 function GoalCard({ goal, today, onEdit }: { goal: Goal; today: ISODate; onEdit: () => void }) {

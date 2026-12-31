@@ -64,3 +64,19 @@ export function daySegments(blocks: Block[], date: ISODate): Segment[] {
   closeGroup();
   return segments;
 }
+
+/** Longer blocks, such as sleep, are not something to run a focus timer for. */
+export const MAX_FOCUS = 240;
+
+export type BlockDraft = Omit<Block, "id"> & { id?: string };
+
+export function newBlock(date: ISODate, start = "09:00", end = "10:00"): BlockDraft {
+  return { title: "", icon: "Timer", color: "aqua", start, end, days: [], date };
+}
+
+export const BLOCK_IDEAS: Pick<Block, "title" | "icon" | "color" | "start" | "end">[] = [
+  { title: "Deep work", icon: "Laptop", color: "blue", start: "09:00", end: "11:00" },
+  { title: "No phone", icon: "DeviceMobileSlash", color: "violet", start: "22:00", end: "23:30" },
+  { title: "Exercise", icon: "Barbell", color: "green", start: "18:00", end: "19:00" },
+  { title: "Reading", icon: "BookOpen", color: "magenta", start: "21:00", end: "21:30" },
+];

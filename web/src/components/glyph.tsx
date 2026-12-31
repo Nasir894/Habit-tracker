@@ -86,14 +86,12 @@ import {
   WalletIcon,
   WatchIcon,
   YoutubeLogoIcon,
+  type Icon,
   type IconProps,
 } from "@phosphor-icons/react";
+import type { IconName } from "@/core/icons";
 
-/**
- * Icons a person can pick, stored by name. The same names exist in
- * phosphor-react-native, so saved data keeps working in the mobile app.
- */
-const ICONS = {
+const ICONS: Record<IconName, Icon> = {
   Airplane: AirplaneIcon,
   Alarm: AlarmIcon,
   Barbell: BarbellIcon,
@@ -181,122 +179,7 @@ const ICONS = {
   YoutubeLogo: YoutubeLogoIcon,
 };
 
-export const ICON_GROUPS: { name: string; icons: (keyof typeof ICONS)[] }[] = [
-  {
-    name: "Body and sleep",
-    icons: [
-      "MoonStars",
-      "Bed",
-      "Alarm",
-      "SunHorizon",
-      "Barbell",
-      "PersonSimpleRun",
-      "PersonSimpleWalk",
-      "Bicycle",
-      "Sneaker",
-      "Heartbeat",
-      "Tooth",
-      "Shower",
-    ],
-  },
-  {
-    name: "Mind and faith",
-    icons: [
-      "Mosque",
-      "HandsPraying",
-      "BookOpen",
-      "Brain",
-      "Notebook",
-      "PencilLine",
-      "Plant",
-      "Leaf",
-      "Heart",
-      "Sun",
-    ],
-  },
-  {
-    name: "Staying away",
-    icons: [
-      "DeviceMobileSlash",
-      "FilmReel",
-      "Prohibit",
-      "EyeSlash",
-      "Television",
-      "GameController",
-      "InstagramLogo",
-      "YoutubeLogo",
-      "TiktokLogo",
-      "CigaretteSlash",
-      "Hamburger",
-      "Cookie",
-    ],
-  },
-  {
-    name: "Food",
-    icons: [
-      "Drop",
-      "Carrot",
-      "Orange",
-      "ForkKnife",
-      "Coffee",
-    ],
-  },
-  {
-    name: "Work and study",
-    icons: [
-      "Briefcase",
-      "Laptop",
-      "Code",
-      "GraduationCap",
-      "Student",
-      "Translate",
-      "Target",
-      "Timer",
-      "Clock",
-      "Lightning",
-    ],
-  },
-  {
-    name: "Home and people",
-    icons: [
-      "House",
-      "Broom",
-      "PawPrint",
-      "Users",
-      "Phone",
-      "ChatCircle",
-      "Handshake",
-      "PiggyBank",
-      "Wallet",
-    ],
-  },
-  {
-    name: "Rewards",
-    icons: [
-      "Gift",
-      "ShoppingBag",
-      "TShirt",
-      "Headphones",
-      "Watch",
-      "Ticket",
-      "FilmSlate",
-      "Popcorn",
-      "Pizza",
-      "IceCream",
-      "Airplane",
-      "Car",
-      "Camera",
-      "MusicNotes",
-      "Guitar",
-      "PaintBrush",
-      "Trophy",
-      "Medal",
-      "Star",
-    ],
-  },
-];
-
 export function Glyph({ name, ...props }: IconProps & { name: string }) {
-  const Icon = ICONS[name as keyof typeof ICONS] ?? StarIcon;
+  const Icon = ICONS[name as IconName] ?? StarIcon;
   return <Icon weight="duotone" aria-hidden {...props} />;
 }

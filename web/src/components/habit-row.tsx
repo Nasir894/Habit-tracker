@@ -3,8 +3,9 @@
 import { CheckIcon, FlameIcon, MinusIcon, PlusIcon, XIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { clockOf, formatDuration, formatTime } from "@/core/dates";
-import { activeHabits, scoreOf, streaks, summarizeDay, windowOffset } from "@/core/habits";
+import { clockOf, formatDuration } from "@/core/dates";
+import { activeHabits, scoreOf, streaks, summarizeDay } from "@/core/habits";
+import { describeHabit, resultText } from "@/core/text";
 import type { AvoidHabit, CheckHabit, Entry, Habit, ISODate, WindowHabit } from "@/core/types";
 import { HabitTile } from "@/components/habit-tile";
 import { Button } from "@/components/ui/button";
@@ -28,34 +29,6 @@ function useLog(habit: Habit, date: ISODate, today: ISODate) {
 function isFullDay(habits: Habit[], entries: Record<string, Record<ISODate, Entry>>, date: ISODate) {
   const day = summarizeDay(activeHabits(habits), entries, date);
   return day.planned > 0 && day.done === day.planned;
-}
-
-export function describeHabit(habit: Habit): string {
-  switch (habit.kind) {
-    case "window":
-      return `${formatTime(habit.start)} to ${formatTime(habit.end)}`;
-    case "check":
-      return habit.parts.length > 0 ? `${habit.parts.length} times a day` : "Once a day";
-    case "avoid":
-      return habit.limitMinutes === null ? "None at all" : `Up to ${formatDuration(habit.limitMinutes)}`;
-  }
-}
-
-/** What to say about the logged day, for habits whose controls do not already show it. */
-function resultText(habit: Habit, entry: Entry | undefined): string | null {
-  if (habit.kind === "window" && entry?.time) {
-    const offset = windowOffset(habit, entry.time);
-    if (offset === 0) return "On time";
-    return `${formatDuration(Math.abs(offset))} ${offset > 0 ? "late" : "early"}`;
-  }
-  if (habit.kind === "check" && habit.parts.length > 0) {
-    return `${habit.parts.filter((p) => entry?.parts?.includes(p)).length} of ${habit.parts.length} done`;
-  }
-  if (habit.kind === "avoid" && habit.limitMinutes !== null && entry?.minutes !== undefined) {
-    const left = habit.limitMinutes - entry.minutes;
-    return left >= 0 ? `${formatDuration(left)} left` : `${formatDuration(-left)} over`;
-  }
-  return null;
 }
 
 /** One habit on one day: its square, its streak and the controls to log it. */

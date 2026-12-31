@@ -2,7 +2,7 @@
 
 import { PlayIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
-import { blockMinutes, blocksOn } from "@/core/blocks";
+import { blockMinutes, blocksOn, MAX_FOCUS } from "@/core/blocks";
 import { formatDuration, formatTime } from "@/core/dates";
 import type { FocusSession, ISODate } from "@/core/types";
 import { Glyph } from "@/components/glyph";
@@ -11,7 +11,6 @@ import { Field, FieldGroup } from "@/components/pickers";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { hue } from "@/lib/colors";
-import { MAX_FOCUS } from "@/lib/focus";
 import { useNow, useToday } from "@/lib/hooks";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";

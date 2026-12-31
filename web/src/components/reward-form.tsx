@@ -2,11 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { activeHabits, unitName, unitsPerDay } from "@/core/habits";
-import { rewardRounds } from "@/core/rewards";
+import { rewardRounds, roundName } from "@/core/rewards";
 import type { ISODate, Period, Reward } from "@/core/types";
 import { SwitchRow } from "@/components/habit-form";
 import { Field, FieldGroup, IconPicker } from "@/components/pickers";
-import { roundName } from "@/components/reward-meter";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";

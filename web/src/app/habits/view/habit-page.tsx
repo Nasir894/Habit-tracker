@@ -6,21 +6,20 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { addDays, eachDay, formatDate, periodOf, weekdayOf, weekdayOrder } from "@/core/dates";
 import { scoreOf, statusOf, streaks, tally, unitName, type Tally } from "@/core/habits";
+import { describeDays, describeHabit, trackerYear, weekdayName } from "@/core/text";
 import type { Habit, ISODate } from "@/core/types";
 import { MonthBars } from "@/components/charts/month-bars";
 import { TimeDots } from "@/components/charts/time-dots";
 import { Confirm } from "@/components/confirm";
 import { HabitDialog } from "@/components/habit-form";
-import { describeHabit, HabitRow } from "@/components/habit-row";
+import { HabitRow } from "@/components/habit-row";
 import { HabitTile } from "@/components/habit-tile";
 import { Empty } from "@/components/page-header";
-import { describeDays, weekdayName } from "@/components/pickers";
 import { Button } from "@/components/ui/button";
 import { hue } from "@/lib/colors";
 import { useToday } from "@/lib/hooks";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { trackerYear } from "@/lib/year";
 
 export function HabitPage() {
   const id = useSearchParams().get("id");

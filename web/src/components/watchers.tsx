@@ -3,13 +3,14 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
+import { pickData } from "@/core/actions";
 import { BADGES, badgeProgress } from "@/core/badges";
 import { GroupSync } from "@/components/group-sync";
 import { OfflineSupport } from "@/components/offline-support";
 import { celebrate } from "@/lib/confetti";
 import { useNow, useToday } from "@/lib/hooks";
 import { useRewardViews } from "@/lib/rewards";
-import { pickData, STORAGE_KEY, useStore } from "@/lib/store";
+import { STORAGE_KEY, useStore } from "@/lib/store";
 
 /** Background jobs that run on every page. Renders nothing. */
 export function Watchers() {

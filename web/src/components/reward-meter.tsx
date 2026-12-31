@@ -1,17 +1,8 @@
 "use client";
 
-import { formatDate } from "@/core/dates";
 import { unitName, unitsPerDay } from "@/core/habits";
 import type { RewardRound } from "@/core/rewards";
-import type { RewardView } from "@/lib/rewards";
-
-export function roundName(view: RewardView, round: RewardRound): string {
-  const { rule } = view.reward;
-  if (rule.type === "streak") return `${rule.length} in a row`;
-  if (rule.period === "month") return formatDate(round.start, { month: "long", year: "numeric" });
-  if (rule.period === "year") return round.start.slice(0, 4);
-  return `${formatDate(round.start, { day: "numeric", month: "short" })} to ${formatDate(round.end, { day: "numeric", month: "short" })}`;
-}
+import { type RewardView, roundName } from "@/core/rewards";
 
 /** Progress towards one round of a reward, and how much room is left for misses. */
 export function RewardMeter({ view, round }: { view: RewardView; round: RewardRound }) {

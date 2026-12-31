@@ -4,12 +4,13 @@ import { ArrowRightIcon, CaretLeftIcon, CaretRightIcon, CheckIcon, GiftIcon, Pla
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { blockMinutes, blocksOn } from "@/core/blocks";
-import { addDays, clockOf, daysBetween, formatDate, formatTime, isISODate, toMinutes } from "@/core/dates";
+import { type BlockDraft, blockMinutes, blocksOn, MAX_FOCUS, newBlock } from "@/core/blocks";
+import { addDays, clockOf, formatDate, formatTime, isISODate, toMinutes } from "@/core/dates";
 import { goalPace, goalProgress } from "@/core/goals";
 import { activeHabits, isLogged, isPlanned, scoreOf, summarizeDay } from "@/core/habits";
+import { describeDay, formatAmount } from "@/core/text";
 import type { Habit, ISODate, NumberGoal } from "@/core/types";
-import { BlockDialog, newBlock, type BlockDraft } from "@/components/block-form";
+import { BlockDialog } from "@/components/block-form";
 import { DayRibbon } from "@/components/day-ribbon";
 import { Glyph } from "@/components/glyph";
 import { HabitDialog } from "@/components/habit-form";
@@ -21,13 +22,10 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { hue } from "@/lib/colors";
-import { MAX_FOCUS } from "@/lib/focus";
-import { formatAmount } from "@/lib/format";
 import { useNow, useToday } from "@/lib/hooks";
 import { useRewardViews } from "@/lib/rewards";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
-import { FIRST_YEAR } from "@/lib/year";
 
 export function TodayPage() {
   const router = useRouter();
@@ -115,17 +113,6 @@ export function TodayPage() {
       </div>
     </>
   );
-}
-
-function describeDay(date: ISODate, today: ISODate): string {
-  const offset = daysBetween(today, date);
-  const near = offset === 0 ? "Today" : offset === -1 ? "Yesterday" : offset === 1 ? "Tomorrow" : null;
-  const toStart = daysBetween(date, `${FIRST_YEAR}-01-01`);
-  const place =
-    toStart > 0
-      ? `${toStart} ${toStart === 1 ? "day" : "days"} until ${FIRST_YEAR}`
-      : `Day ${daysBetween(`${date.slice(0, 4)}-01-01`, date) + 1} of ${date.slice(0, 4)}`;
-  return near ? `${near}. ${place}.` : `${place}.`;
 }
 
 function Panel({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {

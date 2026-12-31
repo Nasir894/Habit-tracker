@@ -4,11 +4,12 @@ import { DesktopIcon, DownloadSimpleIcon, MoonIcon, SunIcon, UploadSimpleIcon } 
 import { useTheme } from "next-themes";
 import { useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { pickData } from "@/core/actions";
 import { emptyData, makeBackup, readBackup } from "@/core/schema";
+import { weekdayName } from "@/core/text";
 import type { AppData, Weekday } from "@/core/types";
 import { Confirm } from "@/components/confirm";
 import { PageHeader } from "@/components/page-header";
-import { weekdayName } from "@/components/pickers";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -19,7 +20,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { downloadText } from "@/lib/download";
 import { groupsApi } from "@/lib/groups-api";
 import { useToday } from "@/lib/hooks";
-import { pickData, useStore } from "@/lib/store";
+import { useStore } from "@/lib/store";
 
 const DAY_ENDS = ["Midnight", "1:00 AM", "2:00 AM", "3:00 AM", "4:00 AM", "5:00 AM"];
 
