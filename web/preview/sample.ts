@@ -1,7 +1,9 @@
 import { BADGES, badgeProgress } from "@/core/badges";
 import { addDays } from "@/core/dates";
 import { emptyData } from "@/core/schema";
-import type { AppData, Entry, Habit, ISODate, Weekday } from "@/core/types";
+import { recentDays } from "@/core/habits";
+import { SHARED_DAYS, type GroupMember, type GroupView } from "@/core/groups";
+import type { AppData, Entry, Habit, ISODate, Membership, Weekday } from "@/core/types";
 
 const START = "2027-01-01";
 const EVERY_DAY: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
@@ -30,6 +32,35 @@ function bedtime(minutes: number): string {
   return `${String(hour).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
+export const SAMPLE_GROUP: Membership = { token: "sample", memberId: "me", group: "Study friends", name: "Adam" };
+
+/** Four made-up friends. The person's own numbers come from their own sample data. */
+export function sampleGroup(today: ISODate): GroupView {
+  const friend = (id: string, name: string, planned: number, odds: number, seed: number): GroupMember => {
+    const random = randomizer(seed);
+    const days = recentDays(today, SHARED_DAYS).map((date) => ({
+      date,
+      planned: date === today && odds < 0.4 ? 0 : planned,
+      kept: Math.round((planned * Math.min(1, odds + random() * 0.4 - 0.2)) / 15) * 15,
+      focus: random() < odds ? 25 * Math.ceil(random() * 3) : 0,
+      habits: Math.round(100 * Math.min(1, odds + random() * 0.3)),
+    }));
+    return { id, name, owner: false, days };
+  };
+  return {
+    name: SAMPLE_GROUP.group,
+    code: "SAMPLE2027",
+    me: SAMPLE_GROUP.memberId,
+    members: [
+      { id: SAMPLE_GROUP.memberId, name: SAMPLE_GROUP.name, owner: true, days: [] },
+      friend("sara", "Sara", 330, 0.8, 11),
+      friend("omar", "Omar", 240, 0.7, 23),
+      friend("lina", "Lina", 300, 0.45, 5),
+      friend("yusuf", "Yusuf", 120, 0.3, 42),
+    ],
+  };
+}
+
 /** Eleven weeks of made-up check-ins that slowly get better. */
 export function sampleData(today: ISODate): AppData {
   const random = randomizer(7);
@@ -49,6 +80,10 @@ export function sampleData(today: ISODate): AppData {
   entries.prayer[today] = { parts: PRAYERS.slice(0, 3) };
   entries.phone[today] = { minutes: 45 };
 
+  const keeps = randomizer(3);
+  const keptBlocks: AppData["keptBlocks"] = { [today]: ["work"] };
+  for (let i = 1; i <= 30; i++) keptBlocks[addDays(today, -i)] = ["work", "train", "quiet"].filter(() => keeps() < 0.7);
+
   const data: AppData = {
     ...emptyData(),
     ready: true,
@@ -60,7 +95,7 @@ export function sampleData(today: ISODate): AppData {
       { id: "quiet", title: "No phone", icon: "DeviceMobileSlash", color: "violet", start: "22:00", end: "23:30", days: EVERY_DAY },
       { id: "sleep", title: "Sleep", icon: "Bed", color: "aqua", start: "23:30", end: "06:30", days: EVERY_DAY },
     ],
-    keptBlocks: { [today]: ["work"] },
+    keptBlocks,
     dayGoals: {
       [yesterday]: [{ id: "lamp", title: "Buy a lamp", done: false }],
       [today]: [
@@ -81,7 +116,8 @@ export function sampleData(today: ISODate): AppData {
       { id: "dinner", title: "Dinner out", icon: "ForkKnife", habitId: "prayer", rule: { type: "rate", percent: 80, period: "month" }, repeats: true, createdOn: START, claims: { "2027-01": "2027-02-01" } },
       { id: "trip", title: "Weekend trip", icon: "Airplane", habitId: "reels", rule: { type: "streak", length: 30 }, repeats: false, createdOn: START, claims: {} },
     ],
-    focusMinutes: { [today]: 45 },
+    focusMinutes: { [addDays(today, -2)]: 50, [yesterday]: 25, [today]: 45 },
+    groups: [SAMPLE_GROUP],
   };
   const progress = badgeProgress(data, today);
   const earned = BADGES.filter((badge) => progress[badge.id] >= badge.goal);

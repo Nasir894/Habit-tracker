@@ -167,6 +167,15 @@ export interface Settings {
   weekStartsOn: Weekday;
 }
 
+/** A place in a group. The token stands in for a login, so it is only sent to the server. */
+export interface Membership {
+  token: string;
+  memberId: string;
+  group: string;
+  /** What this person calls themselves in the group. */
+  name: string;
+}
+
 export interface AppData {
   ready: boolean;
   habits: Habit[];
@@ -182,5 +191,6 @@ export interface AppData {
   focusMinutes: Record<ISODate, number>;
   /** Badge id -> the day it was earned. */
   badges: Record<string, ISODate>;
+  groups: Membership[];
   settings: Settings;
 }

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { BlocksPage } from "@/app/blocks/blocks-page";
 import { FocusPage } from "@/app/focus/focus-page";
 import { GoalsPage } from "@/app/goals/goals-page";
+import { GroupsPage } from "@/app/groups/groups-page";
 import { HabitsPage } from "@/app/habits/habits-page";
 import { HabitPage } from "@/app/habits/view/habit-page";
 import { RewardsPage } from "@/app/rewards/rewards-page";
@@ -29,6 +30,7 @@ const PAGES: Record<string, ComponentType> = {
   "/focus": FocusPage,
   "/goals": GoalsPage,
   "/rewards": RewardsPage,
+  "/groups": GroupsPage,
   "/year": YearPage,
   "/settings": SettingsPage,
 };
@@ -45,16 +47,21 @@ function savedMode(): Mode {
   }
 }
 
-/** The sample has its own storage name, so it can never touch what the person saved themselves. */
+const browserStorage = useStore.persist.getOptions().storage;
+
+/** The sample starts fresh every time and is never stored, so it cannot touch what the person saved themselves. */
 function prepare(mode: Mode) {
-  useStore.persist.setOptions({ name: `${STORAGE_KEY}-sample` });
+  useStore.persist.setOptions({
+    name: `${STORAGE_KEY}-sample`,
+    storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+  });
   if (mode === "sample") {
     pretendToday(SAMPLE_DAY);
     useStore.setState({ ...sampleData(dayOf(new Date(), 3)), loadFailed: false });
   } else {
     pretendToday(null);
     useStore.setState({ ...emptyData(), loadFailed: false });
-    useStore.persist.setOptions({ name: STORAGE_KEY });
+    useStore.persist.setOptions({ name: STORAGE_KEY, storage: browserStorage });
   }
 }
 

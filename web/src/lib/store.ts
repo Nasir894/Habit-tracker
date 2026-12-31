@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { persist, type PersistStorage } from "zustand/middleware";
 import { appDataSchema, DATA_VERSION, emptyData } from "@/core/schema";
 import type {
-  AppData, Block, Entry, FocusSession, Goal, Habit, ISODate, Reward, Settings,
+  AppData, Block, Entry, FocusSession, Goal, Habit, ISODate, Membership, Reward, Settings,
 } from "@/core/types";
 import { newId } from "./id";
 
@@ -33,6 +33,8 @@ interface Actions {
   startFocus: (session: FocusSession) => void;
   endFocus: (finished: boolean) => void;
   addBadges: (ids: string[], date: ISODate) => void;
+  addGroup: (group: Membership) => void;
+  removeGroup: (token: string) => void;
   updateSettings: (settings: Partial<Settings>) => void;
   replaceAll: (data: AppData) => void;
 }
@@ -201,6 +203,8 @@ export const useStore = create<Store>()(
 
       addBadges: (ids, date) =>
         set((s) => ({ badges: { ...Object.fromEntries(ids.map((id) => [id, date])), ...s.badges } })),
+      addGroup: (group) => set((s) => ({ groups: [...s.groups, group] })),
+      removeGroup: (token) => set((s) => ({ groups: s.groups.filter((g) => g.token !== token) })),
       updateSettings: (settings) => set((s) => ({ settings: { ...s.settings, ...settings } })),
       replaceAll: (data) => set(data),
     }),

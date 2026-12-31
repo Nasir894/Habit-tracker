@@ -1,8 +1,9 @@
-// Keeps the app working without a connection. All data already lives in the
-// browser, so this only needs to store the pages and their files.
+// Keeps the app working without a connection. Your own data already lives in the
+// browser, so this only needs to store the pages and their files. Groups need a
+// connection, and their data is never stored here.
 const CACHE = "habit-tracker-v1";
 const PAGES = [
-  "/", "/habits", "/habits/view", "/blocks", "/goals", "/rewards", "/year", "/focus", "/settings",
+  "/", "/habits", "/habits/view", "/blocks", "/goals", "/rewards", "/year", "/focus", "/groups", "/settings",
 ];
 
 async function storePage(cache, path) {

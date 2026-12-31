@@ -3,6 +3,8 @@ import { badgeProgress } from "./badges";
 import { blockMinutes, daySegments } from "./blocks";
 import { addDays, dayOf, eachDay, formatTime, isISODate, periodOf } from "./dates";
 import { goalPace, goalProgress } from "./goals";
+import { daysSchema, joinSchema } from "./group-schema";
+import { coveredMinutes, dayTotals, leaderboard, SHARED_DAYS, sharedDays, type DayTotals, type GroupMember } from "./groups";
 import { scoreOf, statusOf, streaks, summarizeDay, tally, unitName } from "./habits";
 import { EVERY_DAY } from "./presets";
 import { openRounds, rewardRounds } from "./rewards";
@@ -284,7 +286,69 @@ describe("day summary", () => {
   });
 });
 
+describe("groups", () => {
+  const block = (id: string, start: string, end: string, icon = "Laptop"): Block => ({
+    id, title: `Secret ${id}`, icon, color: "blue", start, end, days: EVERY_DAY,
+  });
+  const today = "2027-01-06";
+  const data = {
+    ...emptyData(),
+    habits: [bed, prayer],
+    entries: { bed: { "2027-01-05": onTime }, prayer: { "2027-01-05": { parts: ["Fajr"] } } },
+    blocks: [block("a", "09:00", "11:00"), block("b", "10:30", "12:00"), block("c", "22:30", "00:30"), block("sleep", "23:30", "06:30", "Bed")],
+    keptBlocks: { "2027-01-05": ["a", "c", "sleep"] },
+    focusMinutes: { "2027-01-05": 24.6 },
+  };
+
+  it("counts overlapping blocks once, runs past midnight and leaves sleep out", () => {
+    expect(coveredMinutes([])).toBe(0);
+    expect(coveredMinutes([block("a", "09:00", "12:00"), block("b", "10:00", "11:00")])).toBe(180);
+    expect(dayTotals(data, "2027-01-05", today)).toEqual({ date: "2027-01-05", planned: 300, kept: 240, focus: 25, habits: 60 });
+  });
+
+  it("holds today's habits back until something is logged", () => {
+    expect(dayTotals(data, today, today).habits).toBeNull();
+    expect(dayTotals(data, "2027-01-04", today).habits).toBe(0);
+    expect(dayTotals(data, "2026-12-31", today).habits).toBeNull();
+  });
+
+  it("shares only totals, in a form the server accepts", () => {
+    const days = sharedDays(data, today);
+    expect(days).toHaveLength(SHARED_DAYS);
+    expect(days.at(-1)!.date).toBe(today);
+    expect(daysSchema.safeParse({ days }).success).toBe(true);
+    expect(JSON.stringify(days)).not.toMatch(/Secret|Bed|Prayer|Fajr/);
+    expect(daysSchema.safeParse({ days: [days[0], days[0]] }).success).toBe(false);
+    expect(daysSchema.safeParse({ days: [{ ...days[0], kept: 1441 }] }).success).toBe(false);
+  });
+
+  it("reads codes however they are typed", () => {
+    expect(joinSchema.parse({ code: " abcde-23456 ", name: " Ali " })).toEqual({ code: "ABCDE23456", name: "Ali" });
+  });
+
+  it("ranks people, shares places on a tie and only counts the period", () => {
+    const day = (date: ISODate, kept: number, habits: number | null = null): DayTotals => ({ date, planned: 120, kept, focus: 0, habits });
+    const member = (name: string, days: DayTotals[]): GroupMember => ({ id: name, name, owner: false, days });
+    const members = [
+      member("Zed", [day("2027-01-05", 60, 50)]),
+      member("Amy", [day("2027-01-05", 60, 100), day("2027-01-06", 0, 60)]),
+      member("Top", [day("2027-01-05", 30), day("2027-01-06", 90)]),
+      member("New", []),
+      member("Old", [day("2027-01-01", 600, 100)]),
+    ];
+    const show = (metric: "time" | "habits") => leaderboard(members, metric, "2027-01-04", today).map((r) => [r.member.name, r.value, r.rank]);
+    expect(show("time")).toEqual([["Top", 120, 1], ["Amy", 60, 2], ["Zed", 60, 2], ["New", 0, null], ["Old", 0, null]]);
+    expect(show("habits")).toEqual([["Amy", 80, 1], ["Zed", 50, 2], ["New", null, null], ["Old", null, null], ["Top", null, null]]);
+  });
+});
+
 describe("backup", () => {
+  it("still opens backups from before groups", () => {
+    const old = JSON.parse(makeBackup(emptyData(), new Date(0)));
+    delete old.data.groups;
+    expect(readBackup(JSON.stringify(old))).toEqual({ ok: true, data: emptyData() });
+  });
+
   it("round-trips and refuses anything else", () => {
     const data = { ...emptyData(), ready: true, habits: [bed, prayer, phone], entries: { bed: { "2027-01-01": onTime } } };
     expect(readBackup(makeBackup(data, new Date(0)))).toEqual({ ok: true, data });

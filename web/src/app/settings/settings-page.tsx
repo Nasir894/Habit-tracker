@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { downloadText } from "@/lib/download";
+import { groupsApi } from "@/lib/groups-api";
 import { useToday } from "@/lib/hooks";
 import { pickData, useStore } from "@/lib/store";
 
@@ -26,6 +27,7 @@ export function SettingsPage() {
   const today = useToday();
   const { theme, setTheme } = useTheme();
   const settings = useStore((s) => s.settings);
+  const groups = useStore((s) => s.groups);
   const { updateSettings, replaceAll } = useStore.getState();
   const fileInput = useRef<HTMLInputElement>(null);
   const [incoming, setIncoming] = useState<AppData | null>(null);
@@ -40,6 +42,18 @@ export function SettingsPage() {
     const result = readBackup(await file.text());
     if (result.ok) setIncoming(result.data);
     else toast.error(result.error);
+  };
+
+  const startOver = () => {
+    // Without the token kept here, nobody could take this person off the list but the group's owner.
+    for (const { token } of groups) groupsApi.leave(token).catch(() => {});
+    replaceAll(emptyData());
+  };
+
+  const restore = (data: AppData) => {
+    // Groups joined since the backup was made are kept.
+    const known = new Set(data.groups.map((g) => g.token));
+    replaceAll({ ...data, groups: [...data.groups, ...groups.filter((g) => !known.has(g.token))] });
   };
 
   return (
@@ -92,7 +106,8 @@ export function SettingsPage() {
 
       <h2 className="mt-10 mb-1 text-lg font-bold">Your data</h2>
       <p className="mb-3 text-muted-foreground">
-        Everything is stored in this browser only. Clearing your browser data deletes it, so save a backup now and then.
+        Everything is stored in this browser only{groups.length > 0 && ", apart from the daily totals your groups see"}. Clearing
+        your browser data deletes it, so save a backup now and then.
       </p>
       <div className="divide-y rounded-xl border bg-card">
         <Row title="Save a backup" text="Downloads one file with all your habits, goals and rewards.">
@@ -121,9 +136,9 @@ export function SettingsPage() {
         <Row title="Start over" text="Deletes everything in this browser.">
           <Confirm
             title="Delete everything?"
-            description="All habits, check-ins, goals and rewards in this browser will be deleted. Save a backup first if you may want them back."
+            description="All habits, check-ins, goals and rewards in this browser will be deleted, and you leave your groups. Save a backup first if you may want them back."
             action="Delete everything"
-            onConfirm={() => replaceAll(emptyData())}
+            onConfirm={startOver}
           >
             <Button variant="outline" className="text-destructive hover:text-destructive">
               Delete everything
@@ -145,7 +160,7 @@ export function SettingsPage() {
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
-                if (incoming) replaceAll(incoming);
+                if (incoming) restore(incoming);
                 setIncoming(null);
                 toast.success("Backup restored");
               }}

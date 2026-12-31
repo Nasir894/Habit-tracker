@@ -11,6 +11,7 @@ const NAMES: Record<string, string> = {
   "/focus": "focus",
   "/goals": "goals",
   "/rewards": "rewards",
+  "/groups": "groups",
   "/year": "year",
   "/settings": "options",
 };

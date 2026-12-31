@@ -1,6 +1,6 @@
 # 2027 Habit Tracker, web app
 
-Next.js 16, React 19, Tailwind CSS 4, shadcn/ui and Phosphor icons. No login and no server: everything is saved in the browser.
+Next.js 16, React 19, Tailwind CSS 4, shadcn/ui and Phosphor icons. No login. Everything is saved in the browser, apart from the daily totals that members of a group see.
 
 ## Run it
 
@@ -19,6 +19,16 @@ Then open http://localhost:3000.
 | `npm test` | Tests for the habit, reward, goal and time block rules |
 | `npm run typecheck` / `npm run lint` | Code checks |
 
+## Groups
+
+Everything works without this, except the Groups page. Groups need a Postgres database that every member's app can reach. Put its address in `.env.local`, or in the settings of wherever the app is hosted:
+
+```bash
+DATABASE_URL=postgres://user:password@host/database
+```
+
+The tables are created the first time a group is used. Someone who joins gets a secret that stays in their browser and stands in for a login, so clearing the browser data means joining again under a new name.
+
 ## How it is organised
 
 | Folder | Contents |
@@ -26,7 +36,8 @@ Then open http://localhost:3000.
 | `src/core` | All the rules as plain TypeScript, with no React or browser code, so the React Native app can reuse them |
 | `src/lib` | The saved store, hooks and small browser helpers |
 | `src/components` | Shared pieces. `ui` holds the shadcn/ui components |
-| `src/app` | One folder per page |
+| `src/app` | One folder per page. `api/groups` answers the group requests |
+| `src/server` | The groups database. Only the server loads it |
 | `preview` | The one-file preview: sample data and small stand-ins for the Next.js parts it cannot use. The pages come from `src`, so there is nothing to keep in step |
 
 ## Rules worth knowing
@@ -35,4 +46,5 @@ Then open http://localhost:3000.
 - **Success rate** is days done out of days planned. A past day with nothing logged counts as missed. Today only counts once it is logged.
 - **Prayers** count one by one: 4 of 5 is 80% of that day. A streak needs all five.
 - **A percentage reward** unlocks the moment enough days are done. 70% of January is 22 of 31 nights, so it can unlock on the 22nd. It stays claimable after the month ends.
+- **A group's leaderboard** compares minutes of kept time blocks, focus minutes and habit success. Overlapping blocks count once, and blocks with the bed icon do not count. Members see names and daily totals only, never what a habit or block is called.
 - **Saved data** is checked when it loads. If it cannot be read, a copy is kept and can be downloaded.

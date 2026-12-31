@@ -38,6 +38,7 @@ export default defineConfig({
     alias: [
       { find: "next/link", replacement: here("./shims/link.tsx") },
       { find: "next/navigation", replacement: here("./shims/navigation.ts") },
+      { find: "@/lib/groups-api", replacement: here("./shims/groups-api.ts") },
       { find: "@/lib/download", replacement: here("./shims/download.ts") },
       { find: "@/components/offline-support", replacement: here("./shims/offline-support.ts") },
       { find: /^@\//, replacement: here("../src/") },

@@ -2,7 +2,7 @@
 
 import {
   CalendarBlankIcon, DotsThreeIcon, FlagIcon, GearIcon, GiftIcon, GridNineIcon, ListChecksIcon,
-  SunHorizonIcon, TimerIcon, type Icon,
+  SunHorizonIcon, TimerIcon, UsersThreeIcon, type Icon,
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -33,12 +33,13 @@ const BLOCKS: NavItem = { href: "/blocks", label: "Time blocks", icon: CalendarB
 const FOCUS: NavItem = { href: "/focus", label: "Focus", icon: TimerIcon };
 const GOALS: NavItem = { href: "/goals", label: "Goals", icon: FlagIcon };
 const REWARDS: NavItem = { href: "/rewards", label: "Rewards", icon: GiftIcon };
+const GROUPS: NavItem = { href: "/groups", label: "Groups", icon: UsersThreeIcon };
 const YEAR: NavItem = { href: "/year", label: "Year", icon: GridNineIcon };
 const SETTINGS: NavItem = { href: "/settings", label: "Settings", icon: GearIcon };
 
-const SIDEBAR = [TODAY, HABITS, BLOCKS, FOCUS, GOALS, REWARDS, YEAR];
+const SIDEBAR = [TODAY, HABITS, BLOCKS, FOCUS, GOALS, REWARDS, GROUPS, YEAR];
 const TAB_BAR = [TODAY, HABITS, BLOCKS, REWARDS];
-const MORE = [FOCUS, GOALS, YEAR, SETTINGS];
+const MORE = [FOCUS, GOALS, GROUPS, YEAR, SETTINGS];
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);

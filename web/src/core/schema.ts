@@ -74,6 +74,8 @@ export const appDataSchema: z.ZodType<AppData> = z.object({
     .nullable(),
   focusMinutes: z.record(isoDate, z.number()),
   badges: z.record(z.string(), isoDate),
+  // Backups from before groups existed do not have this.
+  groups: z.array(z.object({ token: text, memberId: id, group: text, name: text })).default([]),
   settings: z.object({ dayEndsAt: z.number().int().min(0).max(5), weekStartsOn: weekday }),
 });
 
@@ -100,6 +102,7 @@ export function emptyData(): AppData {
     focus: null,
     focusMinutes: {},
     badges: {},
+    groups: [],
     settings: DEFAULT_SETTINGS,
   };
 }
