@@ -24,10 +24,12 @@ Then open http://localhost:3000.
 Everything works without this, except the Groups page. Groups need a Postgres database that every member's app can reach. Put its address in `.env.local`, or in the settings of wherever the app is hosted:
 
 ```bash
-DATABASE_URL=postgres://user:password@host/database
+DATABASE_URL=postgres://user:password@host/database?sslmode=verify-full
 ```
 
-On Render the app is a Node web service with `web` as its root folder, `npm ci --include=dev && npm run build` to build and `npm start` to run. Run one copy only, because the limits on group requests are counted in memory.
+`verify-full` makes the app check that it is really talking to your database. Leave it out for a database on your own computer.
+
+The live app is at https://habit-tracker-2027-sug3.onrender.com, and every push to its branch updates it. On Render it is a Node web service with `web` as its root folder, `npm ci --include=dev && npm run build` to build and `npm start` to run. Run one copy only, because the limits on group requests are counted in memory.
 
 The tables are created the first time a group is used. Someone who joins gets a secret that stays in their browser and stands in for a login, so clearing the browser data means joining again under a new name.
 
