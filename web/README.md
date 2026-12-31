@@ -15,6 +15,7 @@ Then open http://localhost:3000.
 |---|---|
 | `npm run dev` | Development server |
 | `npm run build` then `npm start` | Production build, which also works offline |
+| `npm run preview` | Builds the whole app into one file, `preview/dist/index.html`, for looking at it inside a Claude chat |
 | `npm test` | Tests for the habit, reward, goal and time block rules |
 | `npm run typecheck` / `npm run lint` | Code checks |
 
@@ -26,6 +27,7 @@ Then open http://localhost:3000.
 | `src/lib` | The saved store, hooks and small browser helpers |
 | `src/components` | Shared pieces. `ui` holds the shadcn/ui components |
 | `src/app` | One folder per page |
+| `preview` | The one-file preview: sample data and small stand-ins for the Next.js parts it cannot use. The pages come from `src`, so there is nothing to keep in step |
 
 ## Rules worth knowing
 

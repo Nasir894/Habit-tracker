@@ -1,0 +1,20 @@
+@import "../src/app/globals.css";
+@source "../src";
+@source ".";
+
+@font-face {
+  font-family: Figtree;
+  src: url("../src/fonts/figtree-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Familjen Grotesk";
+  src: url("../src/fonts/familjen-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+:root {
+  --font-figtree: Figtree;
+  --font-familjen: "Familjen Grotesk";
+}

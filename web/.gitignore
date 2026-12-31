@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# in-chat preview
+/preview/dist/
+
 # production
 /build
 

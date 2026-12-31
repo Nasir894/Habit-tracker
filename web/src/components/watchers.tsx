@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 import { BADGES, badgeProgress } from "@/core/badges";
+import { OfflineSupport } from "@/components/offline-support";
 import { celebrate } from "@/lib/confetti";
 import { useNow, useToday } from "@/lib/hooks";
 import { useRewardViews } from "@/lib/rewards";
@@ -100,18 +101,5 @@ function RewardWatcher() {
     }
     known.current = new Set(ready.map((r) => r.id));
   }, [views, router]);
-  return null;
-}
-
-function OfflineSupport() {
-  useEffect(() => {
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {
-        // The app still works online without it.
-      });
-    }
-    // Asks the browser not to clear the saved habits when space runs low.
-    void navigator.storage?.persist?.();
-  }, []);
   return null;
 }
