@@ -77,9 +77,10 @@ class GuardService : AccessibilityService() {
   private fun check() {
     val now = System.currentTimeMillis()
     val awake = (getSystemService(POWER_SERVICE) as PowerManager).isInteractive
-    val root = if (awake) rootInActiveWindow else null
+    // Right after an app opens, only one of these two may know about it.
+    val root = if (awake) rootInActiveWindow ?: windows.firstOrNull { it.isActive }?.root else null
     val open = if (awake) openApps(root) else emptySet()
-    val feed = root?.let { screen -> Feed.of(screen.packageName)?.takeIf { it.isOpen(screen) } }
+    val feed = root?.let(::feedOn)
     countFeed(feed, now)
     if (!awake) return
     Store.markWatched(this, now)
@@ -95,6 +96,14 @@ class GuardService : AccessibilityService() {
     }
     // A limit can run out, or a window can start, while the same app stays open.
     if (feed != null || config.concerns(open, essential)) worker.postDelayed(again, 4_000)
+  }
+
+  /** A screen that cannot be read must not stop the other rules, so it counts as no feed. */
+  private fun feedOn(screen: AccessibilityNodeInfo): Feed? = try {
+    Feed.of(screen.packageName)?.takeIf { it.isOpen(screen) }
+  } catch (problem: RuntimeException) {
+    Log.w("Guard", "Could not look for a feed", problem)
+    null
   }
 
   private fun openApps(root: AccessibilityNodeInfo?): Set<String> {

@@ -80,7 +80,8 @@ class BlockActivity : Activity() {
     val target = Target.valueOf(intent.getStringExtra(TARGET)!!)
     val limit = intent.getIntExtra(LIMIT, 0)
     val feed = intent.getStringExtra(FEED)
-    val until = Words.until(intent.getLongExtra(UNTIL, NO_END))
+    val end = intent.getLongExtra(UNTIL, NO_END)
+    val until = Words.until(end)
     val appName = nameOf(app)
 
     val title = when {
@@ -89,8 +90,8 @@ class BlockActivity : Activity() {
       else -> "$appName is blocked"
     }
     val reason = when {
-      limit > 0 -> "You used your ${duration(limit)} for today. $until"
-      target == Target.PHONE -> "$appName is closed for now. $until"
+      limit > 0 -> "You used your ${duration(limit)} for today. Blocked ${until.replaceFirstChar { it.lowercase() }}"
+      target == Target.PHONE -> "$appName is closed ${until.replaceFirstChar { it.lowercase() }}"
       else -> until
     }
 
@@ -99,14 +100,11 @@ class BlockActivity : Activity() {
       gravity = Gravity.CENTER_HORIZONTAL
       setPadding(look.dp(28), look.dp(56), look.dp(28), look.dp(28))
     }
-    val icon = ImageView(this).apply {
-      runCatching { setImageDrawable(packageManager.getApplicationIcon(app)) }
-      importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-    }
-    page.addView(icon, LinearLayout.LayoutParams(look.dp(72), look.dp(72)))
+    page.addView(iconOf(app), LinearLayout.LayoutParams(look.dp(72), look.dp(72)))
     page.addView(look.text(title, 30f, look.ink, look.heading), look.below(24))
     page.addView(look.text(reason, 17f, look.soft, look.body), look.below(10))
-    page.addView(look.text(intent.getStringExtra(NAME) ?: "", 15f, look.soft, look.body), look.below(4))
+    // Which rule it was, unless the line above already says so.
+    if (limit == 0 && end != NO_END) page.addView(look.text(intent.getStringExtra(NAME) ?: "", 15f, look.soft, look.body), look.below(4))
 
     if (target == Target.PHONE) page.addView(openApps(intent.getStringArrayListExtra(ALLOWED) ?: arrayListOf()), look.below(32))
 
@@ -179,13 +177,18 @@ class BlockActivity : Activity() {
             startActivity(packageManager.getLaunchIntentForPackage(name))
           }
         }
-        cell.addView(ImageView(this).apply { setImageDrawable(packageManager.getApplicationIcon(name)) }, LinearLayout.LayoutParams(look.dp(48), look.dp(48)))
+        cell.addView(iconOf(name), LinearLayout.LayoutParams(look.dp(48), look.dp(48)))
         cell.addView(look.text(nameOf(name), 13f, look.ink, look.body).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, look.below(6))
         row.addView(cell, LinearLayout.LayoutParams(look.dp(76), LinearLayout.LayoutParams.WRAP_CONTENT))
       }
       column.addView(row, look.below(6))
     }
     return column
+  }
+
+  private fun iconOf(app: String) = ImageView(this).apply {
+    runCatching { setImageDrawable(packageManager.getApplicationIcon(app)) }
+    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
   }
 
   private fun nameOf(app: String): String = runCatching {

@@ -12,6 +12,14 @@
     "android": {
       "package": "app.habits2027",
       "versionCode": 1,
+      "allowBackup": false,
+      "permissions": ["android.permission.INTERNET"],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.VIBRATE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#0b6b52",
         "foregroundImage": "./assets/android-icon-foreground.png",
