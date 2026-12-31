@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "Habits 2027",
+    "slug": "habits-2027",
+    "scheme": "habits2027",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#f2f6f4",
+    "platforms": ["android", "web"],
+    "android": {
+      "package": "app.habits2027",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0b6b52",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": { "output": "single", "favicon": "./assets/favicon.png" },
+    "plugins": [
+      "expo-router",
+      ["expo-splash-screen", {
+        "image": "./assets/splash-icon.png",
+        "imageWidth": 140,
+        "backgroundColor": "#f2f6f4",
+        "dark": { "image": "./assets/splash-icon.png", "backgroundColor": "#0d1513" }
+      }],
+      ["expo-font", {
+        "fonts": [
+          "node_modules/@expo-google-fonts/figtree/400Regular/Figtree_400Regular.ttf",
+          "node_modules/@expo-google-fonts/figtree/500Medium/Figtree_500Medium.ttf",
+          "node_modules/@expo-google-fonts/figtree/600SemiBold/Figtree_600SemiBold.ttf",
+          "node_modules/@expo-google-fonts/familjen-grotesk/700Bold/FamiljenGrotesk_700Bold.ttf"
+        ]
+      }]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "noUnusedLocals": true,
+    "paths": {
+      "@/*": ["./src/*"],
+      "@core/*": ["../web/src/core/*"],
+      "zod": ["./node_modules/zod"],
+      "phosphor-react-native/src/icons/*": ["./node_modules/phosphor-react-native/lib/typescript/icons/*"]
+    }
+  },
+  "include": ["src", "modules/**/*.ts", "vitest.config.ts", "../web/src/core/*.ts", ".expo/types/**/*.ts", "expo-env.d.ts"],
+  "exclude": ["node_modules", "../web/src/core/*.test.ts"]
+}
