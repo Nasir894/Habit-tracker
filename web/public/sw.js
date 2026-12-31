@@ -6,10 +6,17 @@ const PAGES = [
   "/", "/habits", "/habits/view", "/blocks", "/goals", "/rewards", "/year", "/focus", "/groups", "/settings",
 ];
 
+// A free host sleeps when nobody visits. It then takes up to a minute to wake
+// and may show a page of its own, so nobody is kept waiting longer than this.
+const PATIENCE = 2000;
+const wait = () => new Promise((resolve) => setTimeout(resolve, PATIENCE));
+const isOurs = (html) => html.includes("/_next/static/");
+
 async function storePage(cache, path) {
   const response = await fetch(path, { cache: "no-cache" });
   if (!response.ok) return;
   const html = await response.clone().text();
+  if (!isOurs(html)) return;
   await cache.put(path, response);
   const files = new Set(html.match(/\/_next\/static\/[^"'\\\s<>)]+/g) ?? []);
   await Promise.all(
@@ -56,18 +63,34 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Pages: newest version when online, stored version when not.
+  // Moving between pages. On an error Next.js opens the page itself, which is handled below.
+  if (url.searchParams.has("_rsc")) {
+    event.respondWith(Promise.race([fetch(request), wait()]).then((response) => response ?? Response.error()));
+    return;
+  }
+
+  // Pages: newest version when the server answers in time, stored version when not.
   if (request.mode === "navigate") {
     event.respondWith(
       caches.open(CACHE).then(async (cache) => {
+        const stored = await cache.match(url.pathname);
+        const fresh = fetch(request).then(async (response) => ({
+          response,
+          ours: isOurs(await response.clone().text()),
+        }));
+        event.waitUntil(
+          fresh
+            .then(({ response, ours }) => ours && response.ok && PAGES.includes(url.pathname) && storePage(cache, url.pathname))
+            .catch(() => {}),
+        );
+        if (stored) {
+          const quick = await Promise.race([fresh, wait()]).catch(() => undefined);
+          return quick?.ours ? quick.response : stored;
+        }
         try {
-          const response = await fetch(request);
-          if (response.ok && PAGES.includes(url.pathname)) {
-            event.waitUntil(storePage(cache, url.pathname));
-          }
-          return response;
+          return (await fresh).response;
         } catch {
-          return (await cache.match(url.pathname)) ?? (await cache.match("/")) ?? Response.error();
+          return (await cache.match("/")) ?? Response.error();
         }
       }),
     );

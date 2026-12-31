@@ -27,6 +27,8 @@ Everything works without this, except the Groups page. Groups need a Postgres da
 DATABASE_URL=postgres://user:password@host/database
 ```
 
+On Render the app is a Node web service with `web` as its root folder, `npm ci --include=dev && npm run build` to build and `npm start` to run. Run one copy only, because the limits on group requests are counted in memory.
+
 The tables are created the first time a group is used. Someone who joins gets a secret that stays in their browser and stands in for a login, so clearing the browser data means joining again under a new name.
 
 ## How it is organised
